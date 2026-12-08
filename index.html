@@ -131,19 +131,32 @@
     <!-- TOAST BİLDİRİM ALANI -->
     <div id="toast-container" class="fixed top-16 right-3 z-[70] flex flex-col gap-2 pointer-events-none max-w-[260px]"></div>
 
-    <!-- GİRİŞ EKRANI -->
+    <!-- GİRİŞ / KAYIT EKRANI -->
     <div id="login-screen" class="fixed inset-0 bg-[#050811]/95 z-50 flex items-center justify-center p-4 overflow-y-auto">
         <div class="winter-card border border-sky-400/30 p-6 rounded-3xl w-full max-w-sm space-y-4 shadow-2xl backdrop-blur-md">
             <div class="text-center space-y-1">
                 <span class="text-3xl">❄️</span>
-                <h1 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-200 to-cyan-400 tracking-wider">WrtS Giriş</h1>
+                <h1 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-200 to-cyan-400 tracking-wider">WrtS</h1>
             </div>
+
+            <!-- GİRİŞ YAP / KAYIT OL SEKME AYRIMI -->
+            <div class="grid grid-cols-2 gap-1 bg-[#070e1d] p-1 rounded-xl border border-sky-400/25 text-xs font-bold">
+                <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 rounded-lg bg-sky-500 text-slate-950 font-black transition">Giriş Yap</button>
+                <button type="button" id="auth-tab-register" onclick="setAuthMode('register')" class="py-2 rounded-lg text-sky-200 hover:bg-sky-900/40 transition">Kayıt Ol</button>
+            </div>
+
             <p id="login-error-box" class="hidden text-xs text-amber-200 bg-red-950/80 border border-red-500/50 rounded-xl px-3 py-2 text-center"></p>
+            <p id="login-info-box" class="hidden text-xs text-emerald-200 bg-emerald-950/80 border border-emerald-500/50 rounded-xl px-3 py-2 text-center"></p>
+
             <form id="email-form" class="space-y-3">
-                <input type="email" id="email" placeholder="E-posta adresi" required class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-4 py-3 text-sm text-sky-50 focus:outline-none focus:border-sky-400">
+                <input type="email" id="email" placeholder="E-posta / Gmail adresi" required class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-4 py-3 text-sm text-sky-50 focus:outline-none focus:border-sky-400">
                 <input type="password" id="password" placeholder="Şifre (en az 6 karakter)" minlength="6" required class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-4 py-3 text-sm text-sky-50 focus:outline-none focus:border-sky-400">
-                <button id="email-submit-btn" type="submit" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 py-3 rounded-xl font-bold text-sm transition shadow-lg text-white">Giriş Yap / Kayıt Ol</button>
+                <div class="flex justify-end">
+                    <button type="button" onclick="handleForgotPassword()" class="text-[11px] text-cyan-300 hover:text-cyan-200 underline font-semibold">Şifremi Unuttum</button>
+                </div>
+                <button id="email-submit-btn" type="submit" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 py-3 rounded-xl font-bold text-sm transition shadow-lg text-white">Giriş Yap</button>
             </form>
+
             <div class="text-center text-xs text-sky-300/50">veya</div>
             <button id="google-btn" type="button" class="w-full bg-white text-slate-900 hover:bg-sky-50 py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-3 shadow">
                 <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.19v3.15C3.17 21.31 7.24 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.6H1.19C.43 8.13 0 9.87 0 11.7c0 1.83.43 3.57 1.19 5.1l4.08-2.56z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.24 0 3.17 2.69 1.19 6.6l4.08 3.15c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
@@ -842,15 +855,37 @@
     <!-- YARDIMCI MODALLAR -->
     <div id="gif-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
         <div class="winter-card border border-sky-400/30 rounded-3xl p-5 w-full max-w-md space-y-3 max-h-[85vh] overflow-y-auto">
-            <div class="flex justify-between items-center"><h3 class="font-bold text-cyan-300">🎞️ GIF Seç</h3><button type="button" onclick="closeModal('gif-modal')">✕</button></div>
+            <div class="flex justify-between items-center border-b border-sky-400/20 pb-2">
+                <h3 class="font-bold text-cyan-300">🎞️ GIF Koleksiyonu & Ekleme</h3>
+                <button type="button" onclick="closeModal('gif-modal')">✕</button>
+            </div>
+            <form onsubmit="addCustomGif(event)" class="flex gap-1.5">
+                <input type="url" id="new-gif-url" required placeholder="GIF bağlantısı yapıştır (https://...gif)..." class="flex-1 min-w-0 bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-cyan-400">
+                <button type="submit" class="bg-gradient-to-r from-sky-500 to-blue-600 px-3 py-2 rounded-xl text-xs font-bold text-white shrink-0">+ GIF Ekle</button>
+            </form>
             <div id="gif-grid" class="grid grid-cols-2 gap-2"></div>
         </div>
     </div>
 
+    <!-- ÇIKARTMA (STICKER) MODALI (WHATSAPP TARZI GÖRSEL/GRAFİK ÇIKARTMA, EMOJİ YOK) -->
     <div id="sticker-modal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4">
-        <div class="winter-card border border-sky-400/30 rounded-3xl p-5 w-full max-w-sm space-y-3">
-            <div class="flex justify-between items-center"><h3 class="font-bold text-cyan-300">✨ Sticker</h3><button type="button" onclick="closeModal('sticker-modal')">✕</button></div>
-            <div id="sticker-grid" class="grid grid-cols-4 gap-2 pt-1 text-2xl text-center"></div>
+        <div class="winter-card border border-sky-400/30 rounded-3xl p-5 w-full max-w-sm space-y-3 max-h-[85vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-sky-400/20 pb-2">
+                <h3 class="font-bold text-cyan-300">✨ WhatsApp Tarzı Çıkartmalar</h3>
+                <button type="button" onclick="closeModal('sticker-modal')">✕</button>
+            </div>
+
+            <div class="bg-[#070e1d] border border-sky-400/25 rounded-2xl p-2.5 space-y-2">
+                <div class="text-[11px] font-bold text-cyan-300">➕ Yeni Çıkartma Ekle</div>
+                <input type="file" id="sticker-file-input" accept="image/*" class="hidden">
+                <div class="flex gap-1.5">
+                    <button type="button" onclick="document.getElementById('sticker-file-input').click()" class="flex-1 bg-sky-950 hover:bg-sky-800/70 border border-cyan-400/40 text-cyan-200 py-1.5 px-2 rounded-xl text-[11px] font-bold">📁 Görsel Seç</button>
+                    <input type="url" id="sticker-url-input" placeholder="veya görsel URL..." class="flex-1 min-w-0 bg-[#0b162b] border border-sky-400/30 rounded-xl px-2 py-1.5 text-[11px] focus:outline-none">
+                    <button type="button" onclick="addStickerFromUrl()" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-bold shrink-0">Ekle</button>
+                </div>
+            </div>
+
+            <div id="sticker-grid" class="grid grid-cols-3 gap-2.5 pt-1"></div>
         </div>
     </div>
 
@@ -1261,6 +1296,55 @@
         let ytApiReady = false;
         let currentCinemaVideoId = null;
 
+        // GİRİŞ / KAYIT MODU
+        let authMode = 'login'; // 'login' | 'register'
+
+        window.setAuthMode = function(mode) {
+            authMode = mode === 'register' ? 'register' : 'login';
+            const loginTab = document.getElementById('auth-tab-login');
+            const regTab = document.getElementById('auth-tab-register');
+            const submitBtn = document.getElementById('email-submit-btn');
+            setLoginError('');
+            setLoginInfo('');
+            if (authMode === 'register') {
+                loginTab.className = 'py-2 rounded-lg text-sky-200 hover:bg-sky-900/40 transition';
+                regTab.className = 'py-2 rounded-lg bg-sky-500 text-slate-950 font-black transition';
+                submitBtn.textContent = 'Kayıt Ol';
+            } else {
+                loginTab.className = 'py-2 rounded-lg bg-sky-500 text-slate-950 font-black transition';
+                regTab.className = 'py-2 rounded-lg text-sky-200 hover:bg-sky-900/40 transition';
+                submitBtn.textContent = 'Giriş Yap';
+            }
+        };
+
+        function setLoginInfo(msg) {
+            const box = document.getElementById('login-info-box');
+            if (!box) return;
+            if (!msg) {
+                box.textContent = '';
+                box.classList.add('hidden');
+            } else {
+                box.textContent = msg;
+                box.classList.remove('hidden');
+            }
+        }
+
+        window.handleForgotPassword = async function() {
+            setLoginError('');
+            setLoginInfo('');
+            const emailInp = document.getElementById('email');
+            const emailVal = (emailInp ? emailInp.value : '').trim();
+            if (!emailVal) {
+                return setLoginError('Şifre sıfırlama bağlantısı için önce e-posta / Gmail adresini yaz.');
+            }
+            try {
+                await auth.sendPasswordResetEmail(emailVal);
+                setLoginInfo(`Şifre sıfırlama bağlantısı ${emailVal} adresine gönderildi. Gelen kutunu ve spam klasörünü kontrol et.`);
+            } catch (err) {
+                setLoginError(mapAuthError(err));
+            }
+        };
+
         // ORTAK TAHTA DEĞİŞKENLERİ (ŞEKİLLER + METİN + PNG)
         let wbColor = '#38bdf8';
         let wbBrushSize = 5;
@@ -1404,12 +1488,14 @@
         function mapAuthError(err) {
             const code = err && err.code ? err.code : '';
             if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'E-posta veya şifre hatalı.';
+            if (code === 'auth/email-already-in-use') return 'Bu e-posta adresi zaten kayıtlı. "Giriş Yap" sekmesinden giriş yapabilirsin.';
+            if (code === 'auth/user-not-found') return 'Bu e-posta ile kayıtlı hesap bulunamadı. "Kayıt Ol" sekmesinden hesap oluşturabilirsin.';
             if (code === 'auth/invalid-email') return 'Geçerli bir e-posta adresi gir.';
             if (code === 'auth/weak-password') return 'Şifre en az 6 karakter olmalı.';
             if (code === 'auth/operation-not-allowed') return 'Firebase Console üzerinde bu giriş yöntemi etkin değil.';
             if (code === 'auth/unauthorized-domain') return 'Bu alan adı Firebase yetkili alan adlarında tanımlı değil.';
             if (code === 'auth/popup-blocked') return 'Açılır pencere engellendi; yönlendirme girişi deneniyor...';
-            return (err && err.message) ? err.message : 'Giriş sırasında bir hata oluştu.';
+            return (err && err.message) ? err.message : 'İşlem sırasında bir hata oluştu.';
         }
 
         function onYouTubeIframeAPIReady() { ytApiReady = true; }
@@ -1735,6 +1821,8 @@
         window.openModal = id => {
             const el = document.getElementById(id);
             if (!el) return;
+            if (id === 'gif-modal') renderGifGrid();
+            if (id === 'sticker-modal') renderStickerGrid();
             el.classList.remove('hidden');
             el.classList.add('flex');
         };
@@ -2020,7 +2108,7 @@
             });
         };
 
-        const gifList = [
+        const defaultGifList = [
             "https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif",
             "https://media.giphy.com/media/13HgwGsXF0aiGY/giphy.gif",
             "https://media.giphy.com/media/9uIZuMGuWExxBLagNa/giphy.gif",
@@ -2030,20 +2118,156 @@
             "https://media.giphy.com/media/3o7TKSjRrfIPjeiOkM/giphy.gif",
             "https://media.giphy.com/media/5GoVL4DAbHCX1gOkBs/giphy.gif"
         ];
-        const stickerList = ["❄️", "⛄", "🔥", "😂", "❤️", "👑", "😎", "🥳", "🤝", "💀", "🚀", "🎮"];
-        setTimeout(() => {
-            document.getElementById('gif-grid').innerHTML = gifList.map(url => `<img src="${url}" class="w-full h-24 object-cover rounded-xl cursor-pointer" onclick="sendGIF('${url}')">`).join('');
-            document.getElementById('sticker-grid').innerHTML = stickerList.map(st => `<button type="button" onclick="sendSticker('${st}')" class="bg-[#070e1d] p-2 rounded-xl hover:bg-sky-900/40">${st}</button>`).join('');
-        }, 100);
+
+        function loadMyList(prefix) {
+            if (!currentUser) return [];
+            try {
+                const arr = JSON.parse(localStorage.getItem(prefix + currentUser.uid) || '[]');
+                return Array.isArray(arr) ? arr : [];
+            } catch (_) { return []; }
+        }
+        function saveMyList(prefix, arr) {
+            if (!currentUser) return false;
+            try {
+                localStorage.setItem(prefix + currentUser.uid, JSON.stringify(arr));
+                return true;
+            } catch (_) {
+                showToast("Depolama dolu; önce bazı öğeleri sil.", 'error');
+                return false;
+            }
+        }
+        function isValidHttpUrl(u) {
+            try { const x = new URL(u); return x.protocol === 'https:' || x.protocol === 'http:'; }
+            catch (_) { return false; }
+        }
+        function makeMediaTile(src, onPick, onRemove, imgClass) {
+            const wrap = document.createElement('div');
+            wrap.className = 'relative';
+            const img = document.createElement('img');
+            img.src = src;
+            img.className = imgClass + ' cursor-pointer bg-[#070e1d]';
+            img.addEventListener('click', onPick);
+            wrap.appendChild(img);
+            if (onRemove) {
+                const x = document.createElement('button');
+                x.type = 'button';
+                x.textContent = '×';
+                x.title = 'Sil';
+                x.className = 'absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-rose-300 text-xs font-bold leading-none';
+                x.addEventListener('click', ev => { ev.stopPropagation(); onRemove(); });
+                wrap.appendChild(x);
+            }
+            return wrap;
+        }
+
+        window.renderGifGrid = function() {
+            const grid = document.getElementById('gif-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            const mine = loadMyList('wrts_gifs_');
+            mine.forEach((url, i) => {
+                grid.appendChild(makeMediaTile(url, () => sendGIF(url), () => {
+                    mine.splice(i, 1);
+                    saveMyList('wrts_gifs_', mine);
+                    renderGifGrid();
+                }, 'w-full h-24 object-cover rounded-xl'));
+            });
+            defaultGifList.forEach(url => {
+                grid.appendChild(makeMediaTile(url, () => sendGIF(url), null, 'w-full h-24 object-cover rounded-xl'));
+            });
+        };
+
+        window.addCustomGif = function(e) {
+            e.preventDefault();
+            const inp = document.getElementById('new-gif-url');
+            const url = (inp ? inp.value : '').trim();
+            if (!isValidHttpUrl(url)) return showToast("Geçerli bir GIF bağlantısı gir.", 'error');
+            const mine = loadMyList('wrts_gifs_');
+            if (mine.includes(url) || defaultGifList.includes(url)) return showToast("Bu GIF zaten listede.", 'error');
+            mine.unshift(url);
+            if (!saveMyList('wrts_gifs_', mine)) return;
+            inp.value = '';
+            renderGifGrid();
+            showToast("GIF koleksiyonuna eklendi.");
+        };
+
+        window.renderStickerGrid = function() {
+            const grid = document.getElementById('sticker-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            const mine = loadMyList('wrts_stickers_');
+            if (!mine.length) {
+                grid.className = 'pt-1';
+                grid.innerHTML = '<p class="text-xs text-sky-300/60 italic text-center py-4">Henüz çıkartman yok. Yukarıdan bir görsel seç veya bağlantı ekle.</p>';
+                return;
+            }
+            grid.className = 'grid grid-cols-3 gap-2.5 pt-1';
+            mine.forEach((src, i) => {
+                grid.appendChild(makeMediaTile(src, () => sendSticker(src), () => {
+                    mine.splice(i, 1);
+                    saveMyList('wrts_stickers_', mine);
+                    renderStickerGrid();
+                }, 'w-full aspect-square object-contain rounded-xl p-1'));
+            });
+        };
+
+        function compressStickerDataUrl(dataUrl, maxSize = 256) {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    let { width, height } = img;
+                    const scale = Math.min(1, maxSize / Math.max(width, height));
+                    width = Math.max(1, Math.round(width * scale));
+                    height = Math.max(1, Math.round(height * scale));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                    resolve(canvas.toDataURL('image/webp', 0.85));
+                };
+                img.onerror = () => resolve(null);
+                img.src = dataUrl;
+            });
+        }
+
+        window.addStickerFromUrl = function() {
+            const inp = document.getElementById('sticker-url-input');
+            const url = (inp ? inp.value : '').trim();
+            if (!isValidHttpUrl(url)) return showToast("Geçerli bir görsel bağlantısı gir.", 'error');
+            const mine = loadMyList('wrts_stickers_');
+            if (mine.includes(url)) return showToast("Bu çıkartma zaten ekli.", 'error');
+            mine.unshift(url);
+            if (!saveMyList('wrts_stickers_', mine)) return;
+            inp.value = '';
+            renderStickerGrid();
+            showToast("Çıkartma eklendi.");
+        };
+
+        document.getElementById('sticker-file-input').onchange = e => {
+            const f = e.target.files[0];
+            e.target.value = '';
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = async ev => {
+                const small = await compressStickerDataUrl(ev.target.result, 256);
+                if (!small) return showToast("Görsel okunamadı.", 'error');
+                const mine = loadMyList('wrts_stickers_');
+                mine.unshift(small);
+                if (!saveMyList('wrts_stickers_', mine)) return;
+                renderStickerGrid();
+                showToast("Çıkartma eklendi.");
+            };
+            r.readAsDataURL(f);
+        };
 
         window.sendGIF = url => {
             const md = getMyData();
             db.ref('odalar/' + currentRoom).push({ uid: currentUser.uid, isim: md.name, avatar: md.avatar, activity: md.activity, url, type: 'gif', zaman: Date.now() });
             closeModal('gif-modal'); playWhatsAppSound('send');
         };
-        window.sendSticker = st => {
+        window.sendSticker = src => {
             const md = getMyData();
-            db.ref('odalar/' + currentRoom).push({ uid: currentUser.uid, isim: md.name, avatar: md.avatar, activity: md.activity, mesaj: st, type: 'sticker', zaman: Date.now() });
+            db.ref('odalar/' + currentRoom).push({ uid: currentUser.uid, isim: md.name, avatar: md.avatar, activity: md.activity, url: src, mesaj: '', type: 'sticker', zaman: Date.now() });
             closeModal('sticker-modal'); playWhatsAppSound('send');
         };
         window.sendGameInvite = () => {
@@ -2944,7 +3168,9 @@
                 const durBadge = data.duration ? `<span class="text-[10px] font-mono text-cyan-200 bg-[#070e1d]/80 px-1.5 py-0.5 rounded">${escapeHtml(data.duration)}</span>` : '';
                 content = `<div class="flex items-center gap-1.5"><audio id="${audioId}" controls src="${escapeHtml(data.url || '')}" class="h-8 max-w-[165px]"></audio>${durBadge}<button type="button" id="${speedBtnId}" onclick="cycleAudioSpeed('${speedBtnId}', '${audioId}')" class="bg-[#070e1d]/90 border border-sky-400/40 text-cyan-300 px-1.5 py-1 rounded-lg text-[10px] font-bold shrink-0">1x</button></div>`;
             }
-            else if (data.type === 'sticker') content = `<span class="text-4xl block py-1">${escapeHtml(data.mesaj || '')}</span>`;
+            else if (data.type === 'sticker') content = data.url
+                ? `<img src="${escapeHtml(data.url)}" class="w-28 h-28 object-contain block py-1">`
+                : `<span class="text-4xl block py-1">${escapeHtml(data.mesaj || '')}</span>`;
             else if (data.type === 'code') content = `<div class="bg-[#070e1d] border border-sky-400/30 rounded-xl p-2.5 text-left my-1 overflow-x-auto max-w-[260px]"><pre class="text-[11px] text-emerald-300"><code>${escapeHtml(data.code || '')}</code></pre></div>`;
             else if (data.type === 'command_card') {
                 content = `<div class="bg-[#070e1d]/95 border border-cyan-400/45 rounded-xl p-2.5 text-left space-y-1 max-w-[280px]">
@@ -3784,22 +4010,19 @@
         document.getElementById('email-form').onsubmit = async e => {
             e.preventDefault();
             setLoginError('');
+            setLoginInfo('');
             const email = document.getElementById('email').value.trim();
             const pass = document.getElementById('password').value;
             const btn = document.getElementById('email-submit-btn');
             btn.disabled = true;
             try {
-                await auth.signInWithEmailAndPassword(email, pass);
-            } catch (signInErr) {
-                if (signInErr && signInErr.code === 'auth/user-not-found') {
-                    try {
-                        await auth.createUserWithEmailAndPassword(email, pass);
-                    } catch (createErr) {
-                        setLoginError(mapAuthError(createErr));
-                    }
+                if (authMode === 'register') {
+                    await auth.createUserWithEmailAndPassword(email, pass);
                 } else {
-                    setLoginError(mapAuthError(signInErr));
+                    await auth.signInWithEmailAndPassword(email, pass);
                 }
+            } catch (err) {
+                setLoginError(mapAuthError(err));
             } finally {
                 btn.disabled = false;
             }
