@@ -417,27 +417,75 @@
                 <button type="button" onclick="closeModal('admin-panel-modal')" class="text-sky-200 font-bold">✕</button>
             </div>
 
-            <div class="flex gap-1.5 bg-[#070e1d] p-1 rounded-xl text-xs font-bold">
-                <button type="button" id="admin-tab-users-btn" onclick="switchAdminTab('users')" class="flex-1 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black">👥 Kullanıcılar & Ban / Uyarı</button>
-                <button type="button" id="admin-tab-msgs-btn" onclick="switchAdminTab('msgs')" class="flex-1 py-1.5 rounded-lg text-sky-200">💬 Odadaki Mesajları Sil</button>
-            </div>
+            <div id="admin-tabs" class="flex gap-1 bg-[#070e1d] p-1 rounded-xl text-[11px] font-bold overflow-x-auto no-scrollbar"></div>
 
+            <!-- KULLANICILAR -->
             <div id="admin-section-users" class="space-y-2">
-                <p class="text-[11px] text-sky-200/75">Kullanıcılara sistem üzerinden uyarı gönderebilir, yasaklayabilir (ban) veya banlarını kaldırabilirsiniz.</p>
-                <div id="admin-users-list" class="space-y-2 max-h-[58vh] overflow-y-auto pr-1"></div>
+                <input type="text" id="admin-user-search" oninput="renderAdminUsersList()" placeholder="🔍 İsim veya e-posta ara..." class="w-full bg-[#070e1d] border border-amber-400/30 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-400">
+                <p class="text-[11px] text-sky-200/75">Uyarı gönder, süreli veya kalıcı ban / susturma uygula, detay gör, LP ver veya sıfırla.</p>
+                <div id="admin-users-list" class="space-y-2 max-h-[52vh] overflow-y-auto pr-1"></div>
             </div>
 
+            <!-- ŞİKAYETLER -->
+            <div id="admin-section-reports" class="hidden space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] text-cyan-300 font-bold">Açık şikayetler</span>
+                    <button type="button" onclick="loadAdminReports()" class="bg-sky-900/70 text-cyan-200 px-2.5 py-1 rounded-lg text-[10px] font-bold">🔄 Yenile</button>
+                </div>
+                <div id="admin-reports-list" class="space-y-2 max-h-[56vh] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- MESAJLAR -->
             <div id="admin-section-msgs" class="hidden space-y-2">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] text-cyan-300 font-bold" id="admin-current-room-label">Aktif Oda: # Genel</span>
                     <button type="button" onclick="loadAdminRoomMessages()" class="bg-sky-900/70 text-cyan-200 px-2.5 py-1 rounded-lg text-[10px] font-bold">🔄 Yenile</button>
                 </div>
-                <div id="admin-messages-list" class="space-y-1.5 max-h-[58vh] overflow-y-auto pr-1"></div>
+                <div id="admin-messages-list" class="space-y-1.5 max-h-[56vh] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- ODALAR -->
+            <div id="admin-section-rooms" class="hidden space-y-2">
+                <div class="bg-[#070e1d] border border-amber-400/30 rounded-2xl p-2.5 space-y-1.5">
+                    <div class="text-[11px] font-bold text-amber-300">📢 Tüm Odalara Duyuru</div>
+                    <textarea id="admin-broadcast-input" rows="2" maxlength="200" placeholder="Duyuru metni..." class="w-full bg-[#0b162b] border border-sky-400/30 rounded-xl p-2 text-xs focus:outline-none"></textarea>
+                    <button type="button" onclick="adminBroadcastAnnouncement()" class="w-full bg-gradient-to-r from-amber-500 to-orange-600 py-2 rounded-xl text-xs font-black text-slate-950">Tüm Odalara Yayınla</button>
+                </div>
+                <div id="admin-rooms-list" class="space-y-2 max-h-[40vh] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- KELİMELER -->
+            <div id="admin-section-words" class="hidden space-y-2">
+                <p class="text-[11px] text-sky-200/75">Buraya eklediğin kelimeler sohbette *** olur ve botun küfür uyarısını tetikler.</p>
+                <form onsubmit="adminAddBannedWord(event)" class="flex gap-1.5">
+                    <input type="text" id="admin-word-input" maxlength="30" placeholder="Yasaklanacak kelime..." class="flex-1 min-w-0 bg-[#070e1d] border border-amber-400/30 rounded-xl px-3 py-2 text-xs focus:outline-none">
+                    <button type="submit" class="bg-amber-500 text-slate-950 px-3 py-2 rounded-xl text-xs font-black shrink-0">+ Ekle</button>
+                </form>
+                <div id="admin-words-list" class="flex flex-wrap gap-1.5 max-h-[44vh] overflow-y-auto"></div>
+            </div>
+
+            <!-- İSTATİSTİK -->
+            <div id="admin-section-stats" class="hidden space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] text-cyan-300 font-bold">Genel durum</span>
+                    <button type="button" onclick="loadAdminStats()" class="bg-sky-900/70 text-cyan-200 px-2.5 py-1 rounded-lg text-[10px] font-bold">🔄 Yenile</button>
+                </div>
+                <div id="admin-stats-body" class="grid grid-cols-2 gap-2"></div>
+            </div>
+
+            <!-- GEÇMİŞ -->
+            <div id="admin-section-logs" class="hidden space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] text-cyan-300 font-bold">Son yönetici işlemleri</span>
+                    <button type="button" onclick="loadAdminLogs()" class="bg-sky-900/70 text-cyan-200 px-2.5 py-1 rounded-lg text-[10px] font-bold">🔄 Yenile</button>
+                </div>
+                <div id="admin-logs-list" class="space-y-1.5 max-h-[56vh] overflow-y-auto pr-1"></div>
             </div>
         </div>
     </div>
 
-    <!-- BİLDİRİMLER MODALI -->
+    
+<!-- BİLDİRİMLER MODALI -->
     <div id="notifications-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="winter-card border border-sky-400/30 rounded-3xl p-5 w-full max-w-sm space-y-3 max-h-[85vh] overflow-y-auto shadow-2xl">
             <div class="flex justify-between items-center border-b border-sky-400/20 pb-2">
@@ -867,11 +915,11 @@
         </div>
     </div>
 
-    <!-- ÇIKARTMA (STICKER) MODALI (WHATSAPP TARZI GÖRSEL/GRAFİK ÇIKARTMA, EMOJİ YOK) -->
+    <!-- ÇIKARTMA (STICKER) MODALI -->
     <div id="sticker-modal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4">
         <div class="winter-card border border-sky-400/30 rounded-3xl p-5 w-full max-w-sm space-y-3 max-h-[85vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b border-sky-400/20 pb-2">
-                <h3 class="font-bold text-cyan-300">✨ WhatsApp Tarzı Çıkartmalar</h3>
+                <h3 class="font-bold text-cyan-300">✨ Çıkartmalar</h3>
                 <button type="button" onclick="closeModal('sticker-modal')">✕</button>
             </div>
 
@@ -1004,6 +1052,7 @@
             return !!(currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_ALLOWED_EMAIL);
         }
 
+        let extraBadWords = [];
         const profanityWordList = [
             "amk", "aq", "sg", "oç", "oc", "orospu", "piç", "pic", "siktir", "sikik",
             "yarrak", "yarak", "göt", "gotveren", "pezevenk", "ibne", "puşt", "pust", "mk"
@@ -1012,7 +1061,7 @@
         function containsProfanityOrSlang(txt) {
             if (!txt) return false;
             const lower = String(txt).toLocaleLowerCase('tr-TR');
-            return profanityWordList.some(w => {
+            return profanityWordList.concat(extraBadWords).some(w => {
                 const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                 const regex = new RegExp(`(?:^|[^a-zçğıöşü0-9])${escaped}(?:$|[^a-zçğıöşü0-9])`, 'i');
                 return regex.test(lower);
@@ -1127,97 +1176,300 @@
             switchAdminTab('users');
         };
 
-        window.switchAdminTab = function(tab) {
-            const uSec = document.getElementById('admin-section-users');
-            const mSec = document.getElementById('admin-section-msgs');
-            const uBtn = document.getElementById('admin-tab-users-btn');
-            const mBtn = document.getElementById('admin-tab-msgs-btn');
-            if (tab === 'users') {
-                uSec.classList.remove('hidden');
-                mSec.classList.add('hidden');
-                uBtn.className = 'flex-1 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black';
-                mBtn.className = 'flex-1 py-1.5 rounded-lg text-sky-200';
-                loadAdminUsersList();
-            } else {
-                uSec.classList.add('hidden');
-                mSec.classList.remove('hidden');
-                mBtn.className = 'flex-1 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black';
-                uBtn.className = 'flex-1 py-1.5 rounded-lg text-sky-200';
-                loadAdminRoomMessages();
+        // ==================== YÖNETİCİ PANELİ: DURUM & YARDIMCILAR ====================
+        let adminActiveTab = 'users';
+        let adminOpenReportCount = 0;
+        let adminUsersCache = [];
+        let adminBansCache = {};
+        let adminWarnsCache = {};
+        let adminMutesCache = {};
+        let adminWatchersStarted = false;
+        let myMuteInfo = null;
+        let roomLocksMap = {};
+        let roomSlowMap = {};
+        let extraBadWordsMap = {};
+        const lastSentAtByRoom = {};
+
+        const ADMIN_TABS = [
+            { id: 'users', label: '👥 Kullanıcılar' },
+            { id: 'reports', label: '🚩 Şikayetler' },
+            { id: 'msgs', label: '💬 Mesajlar' },
+            { id: 'rooms', label: '🏠 Odalar' },
+            { id: 'words', label: '🚫 Kelimeler' },
+            { id: 'stats', label: '📈 İstatistik' },
+            { id: 'logs', label: '📜 Geçmiş' }
+        ];
+
+        function adminModalOpen() {
+            const m = document.getElementById('admin-panel-modal');
+            return !!(m && !m.classList.contains('hidden'));
+        }
+        function isBanActive(b) { return !!(b && b.banned && (!b.until || b.until > Date.now())); }
+        function isMuteActive(m) { return !!(m && (m.until === 0 || m.until > Date.now())); }
+        function formatRemaining(ms) {
+            const mins = Math.max(1, Math.ceil(ms / 60000));
+            if (mins < 60) return `${mins} dk`;
+            if (mins < 1440) return `${Math.floor(mins / 60)} sa ${mins % 60} dk`;
+            return `${Math.floor(mins / 1440)} gün ${Math.floor((mins % 1440) / 60)} sa`;
+        }
+
+        function adminLog(action, targetUid, targetName, detail) {
+            if (!isAuthorizedAdmin()) return;
+            db.ref('admin_logs').push({
+                action,
+                targetUid: targetUid || '',
+                targetName: targetName || '',
+                detail: detail || '',
+                by: getMyData().name,
+                at: Date.now()
+            }).catch(() => {});
+        }
+
+        // Süre + sebep seçtiren küçük pencere (ban ve susturma için)
+        function adminAskDuration(title, defaultReason) {
+            return new Promise(resolve => {
+                const options = [['15 dakika', 15 * 60000], ['1 saat', 3600000], ['1 gün', 86400000], ['7 gün', 7 * 86400000], ['Kalıcı', 0]];
+                const ov = document.createElement('div');
+                ov.className = 'fixed inset-0 bg-black/85 z-[90] flex items-center justify-center p-4';
+                ov.innerHTML = `
+                    <div class="winter-card border border-amber-400/50 rounded-3xl p-4 w-full max-w-xs space-y-3">
+                        <h4 class="font-black text-amber-300 text-sm">${escapeHtml(title)}</h4>
+                        <input type="text" maxlength="140" class="adm-reason w-full bg-[#070e1d] border border-amber-400/40 rounded-xl px-3 py-2 text-xs focus:outline-none" placeholder="Sebep...">
+                        <div class="text-[11px] text-sky-200/75">Süre seç:</div>
+                        <div class="adm-dur grid grid-cols-2 gap-1.5"></div>
+                        <button type="button" class="adm-cancel w-full bg-sky-950 border border-sky-400/30 text-sky-200 py-2 rounded-xl text-xs font-bold">İptal</button>
+                    </div>`;
+                const reasonInp = ov.querySelector('.adm-reason');
+                reasonInp.value = defaultReason || '';
+                const done = val => { ov.remove(); resolve(val); };
+                options.forEach(([label, ms]) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.textContent = label;
+                    b.className = 'bg-amber-600/30 hover:bg-amber-600/50 text-amber-200 border border-amber-400/40 py-2 rounded-xl text-xs font-bold' + (ms === 0 ? ' col-span-2' : '');
+                    b.addEventListener('click', () => done({ ms, label, reason: reasonInp.value.trim() || defaultReason || '' }));
+                    ov.querySelector('.adm-dur').appendChild(b);
+                });
+                ov.querySelector('.adm-cancel').addEventListener('click', () => done(null));
+                document.body.appendChild(ov);
+            });
+        }
+
+        // Mesaj gönderme kontrolü: susturma, oda kilidi ve yavaş mod (yönetici muaf)
+        function canSendNow() {
+            if (!currentUser) return false;
+            if (isAuthorizedAdmin()) return true;
+            if (isMuteActive(myMuteInfo)) {
+                const left = myMuteInfo.until ? ` (${formatRemaining(myMuteInfo.until - Date.now())} kaldı)` : '';
+                showToast(`Susturuldun${left}.${myMuteInfo.reason ? ' ' + myMuteInfo.reason : ''}`, 'error');
+                return false;
             }
+            if (roomLocksMap[currentRoom] && !currentRoom.startsWith('özel_dm_')) {
+                showToast("Bu oda yönetici tarafından kilitlendi.", 'error');
+                return false;
+            }
+            const slow = Number(roomSlowMap[currentRoom]) || 0;
+            if (slow > 0 && !currentRoom.startsWith('özel_dm_')) {
+                const wait = (lastSentAtByRoom[currentRoom] || 0) + slow * 1000 - Date.now();
+                if (wait > 0) {
+                    showToast(`Yavaş mod: ${Math.ceil(wait / 1000)} sn bekle.`, 'error');
+                    return false;
+                }
+            }
+            lastSentAtByRoom[currentRoom] = Date.now();
+            return true;
+        }
+
+        function startAdminWatchers() {
+            if (adminWatchersStarted || !isAuthorizedAdmin()) return;
+            adminWatchersStarted = true;
+            const startedAt = Date.now();
+            db.ref('reports').limitToLast(100).on('value', snap => {
+                adminOpenReportCount = Object.values(snap.val() || {}).filter(r => r && r.status !== 'closed').length;
+                if (adminModalOpen()) renderAdminTabs();
+            });
+            db.ref('reports').limitToLast(1).on('child_added', snap => {
+                const r = snap.val();
+                if (r && r.at >= startedAt) triggerNotification("Yeni Şikayet", `${r.reporterName || 'Bir kullanıcı'}, ${r.senderName || 'bir kullanıcıyı'} şikayet etti.`);
+            });
+        }
+
+        // ==================== YÖNETİCİ PANELİ: SEKMELER ====================
+        function renderAdminTabs() {
+            const box = document.getElementById('admin-tabs');
+            if (!box) return;
+            box.innerHTML = ADMIN_TABS.map(t => {
+                const active = t.id === adminActiveTab;
+                const badge = (t.id === 'reports' && adminOpenReportCount > 0) ? ` (${adminOpenReportCount})` : '';
+                const cls = active
+                    ? 'bg-amber-500 text-slate-950 font-black'
+                    : 'text-sky-200 hover:bg-sky-900/40';
+                return `<button type="button" onclick="switchAdminTab('${t.id}')" class="${cls} px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">${t.label}${badge}</button>`;
+            }).join('');
+        }
+
+        window.switchAdminTab = function(tab) {
+            adminActiveTab = ADMIN_TABS.some(t => t.id === tab) ? tab : 'users';
+            ADMIN_TABS.forEach(t => {
+                const sec = document.getElementById(`admin-section-${t.id}`);
+                if (sec) sec.classList.toggle('hidden', t.id !== adminActiveTab);
+            });
+            renderAdminTabs();
+            const loaders = {
+                users: loadAdminUsersList,
+                reports: loadAdminReports,
+                msgs: loadAdminRoomMessages,
+                rooms: renderAdminRooms,
+                words: renderAdminWords,
+                stats: loadAdminStats,
+                logs: loadAdminLogs
+            };
+            if (loaders[adminActiveTab]) loaders[adminActiveTab]();
         };
 
+        // ---------- Kullanıcılar ----------
         window.loadAdminUsersList = async function() {
             if (!isAuthorizedAdmin()) return;
             const listEl = document.getElementById('admin-users-list');
             if (!listEl) return;
             listEl.innerHTML = '<p class="text-xs text-sky-300/60 text-center py-3">Kullanıcılar yükleniyor...</p>';
 
-            const [regSnap, banSnap, warnSnap] = await Promise.all([
+            const [regSnap, banSnap, warnSnap, muteSnap] = await Promise.all([
                 db.ref('users_registry').once('value'),
                 db.ref('banned_users').once('value'),
-                db.ref('bot_warnings').once('value')
+                db.ref('bot_warnings').once('value'),
+                db.ref('user_mutes').once('value')
             ]);
-            const users = regSnap.val() || {};
-            const bans = banSnap.val() || {};
-            const warns = warnSnap.val() || {};
+            adminBansCache = banSnap.val() || {};
+            adminWarnsCache = warnSnap.val() || {};
+            adminMutesCache = muteSnap.val() || {};
 
-            const entries = Object.entries(users).filter(([uid]) => uid !== WRTS_BOT_ID);
+            // Süresi dolan ban ve susturmaları temizle
+            Object.entries(adminBansCache).forEach(([uid, b]) => {
+                if (b && b.banned && b.until && b.until <= Date.now()) {
+                    db.ref(`banned_users/${uid}`).remove().catch(() => {});
+                    delete adminBansCache[uid];
+                }
+            });
+            Object.entries(adminMutesCache).forEach(([uid, m]) => {
+                if (m && m.until && m.until <= Date.now()) {
+                    db.ref(`user_mutes/${uid}`).remove().catch(() => {});
+                    delete adminMutesCache[uid];
+                }
+            });
+
+            adminUsersCache = Object.entries(regSnap.val() || {}).filter(([uid]) => uid !== WRTS_BOT_ID);
+            renderAdminUsersList();
+        };
+
+        window.renderAdminUsersList = function() {
+            const listEl = document.getElementById('admin-users-list');
+            if (!listEl || !currentUser) return;
+            const q = (document.getElementById('admin-user-search')?.value || '').trim().toLocaleLowerCase('tr-TR');
+            let entries = adminUsersCache.filter(([uid, u]) => {
+                if (!q) return true;
+                return String(u.name || '').toLocaleLowerCase('tr-TR').includes(q)
+                    || String(u.email || '').toLocaleLowerCase('tr-TR').includes(q);
+            });
+            entries.sort((a, b) => {
+                const ab = isBanActive(adminBansCache[a[0]]) ? 0 : 1;
+                const bb = isBanActive(adminBansCache[b[0]]) ? 0 : 1;
+                if (ab !== bb) return ab - bb;
+                return String(a[1].name || '').localeCompare(String(b[1].name || ''), 'tr');
+            });
             if (!entries.length) {
-                listEl.innerHTML = '<p class="text-xs text-sky-300/60 text-center py-3">Kayıtlı kullanıcı bulunamadı.</p>';
+                listEl.innerHTML = '<p class="text-xs text-sky-300/60 text-center py-3">Kullanıcı bulunamadı.</p>';
                 return;
             }
 
             listEl.innerHTML = entries.map(([uid, u]) => {
                 const isMe = uid === currentUser.uid;
-                const isBanned = !!(bans[uid] && bans[uid].banned);
-                const warnCount = Number(warns[uid]) || 0;
+                const ban = adminBansCache[uid];
+                const mute = adminMutesCache[uid];
+                const isBanned = isBanActive(ban);
+                const isMuted = isMuteActive(mute);
+                const warnCount = Number(adminWarnsCache[uid]) || 0;
                 const safeName = encodeURIComponent(u.name || 'Kullanıcı');
+                const eUid = escapeHtml(uid);
+                const banBadge = isBanned
+                    ? `<span class="ml-1 bg-red-600 text-white text-[9px] px-1.5 py-0.2 rounded-full">BANLI${ban.until ? ' • ' + formatRemaining(ban.until - Date.now()) : ' • kalıcı'}</span>` : '';
+                const muteBadge = isMuted
+                    ? `<span class="ml-1 bg-orange-600/80 text-white text-[9px] px-1.5 py-0.2 rounded-full">SUSTURULDU${mute.until ? ' • ' + formatRemaining(mute.until - Date.now()) : ' • kalıcı'}</span>` : '';
+                const warnBadge = warnCount > 0
+                    ? `<span class="ml-1 bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[9px] px-1.5 py-0.2 rounded-full">Uyarı: ${warnCount}</span>` : '';
                 return `
                     <div class="bg-[#070e1d] border ${isBanned ? 'border-red-500/60' : 'border-sky-400/25'} rounded-2xl p-2.5 flex flex-col gap-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <img src="${escapeHtml(u.avatar || 'https://ui-avatars.com/api/?name=U')}" class="w-8 h-8 rounded-full object-cover shrink-0">
-                                <div class="min-w-0">
-                                    <div class="text-xs font-bold text-sky-100 truncate">
-                                        ${escapeHtml(u.name || 'İsimsiz')}
-                                        ${isBanned ? '<span class="ml-1 bg-red-600 text-white text-[9px] px-1.5 py-0.2 rounded-full">BANLI</span>' : ''}
-                                        ${warnCount > 0 ? `<span class="ml-1 bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[9px] px-1.5 py-0.2 rounded-full">Uyarı: ${warnCount}</span>` : ''}
-                                    </div>
-                                    <div class="text-[10px] text-sky-300/65 truncate">${escapeHtml(u.email || uid)}</div>
-                                </div>
+                        <div class="flex items-center gap-2 min-w-0">
+                            <img src="${escapeHtml(u.avatar || 'https://ui-avatars.com/api/?name=U')}" class="w-8 h-8 rounded-full object-cover shrink-0">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-sky-100 break-words">${escapeHtml(u.name || 'İsimsiz')}${banBadge}${muteBadge}${warnBadge}</div>
+                                <div class="text-[10px] text-sky-300/65 truncate">${escapeHtml(u.email || uid)}</div>
                             </div>
                         </div>
                         ${!isMe ? `
                         <div class="flex flex-wrap gap-1.5 pt-1 border-t border-sky-400/15">
-                            <button type="button" onclick="adminSendSystemWarning('${escapeHtml(uid)}', '${safeName}')" class="bg-amber-600/30 hover:bg-amber-600/50 text-amber-200 border border-amber-400/40 px-2.5 py-1 rounded-lg text-[10px] font-bold">⚠️ Sistem Uyarısı At</button>
+                            <button type="button" onclick="adminSendSystemWarning('${eUid}', '${safeName}')" class="bg-amber-600/30 hover:bg-amber-600/50 text-amber-200 border border-amber-400/40 px-2 py-1 rounded-lg text-[10px] font-bold">⚠️ Uyarı</button>
                             ${isBanned
-                                ? `<button type="button" onclick="adminToggleBanUser('${escapeHtml(uid)}', '${safeName}', false)" class="bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-200 border border-emerald-400/40 px-2.5 py-1 rounded-lg text-[10px] font-bold">✅ Banı Kaldır</button>`
-                                : `<button type="button" onclick="adminToggleBanUser('${escapeHtml(uid)}', '${safeName}', true)" class="bg-red-700/80 hover:bg-red-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">🚫 Banla</button>`
-                            }
-                        </div>` : '<span class="text-[10px] text-amber-300/80 font-semibold">👑 Yönetici Hesabı (Siz)</span>'}
-                    </div>
-                `;
+                                ? `<button type="button" onclick="adminToggleBanUser('${eUid}', '${safeName}', false)" class="bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-200 border border-emerald-400/40 px-2 py-1 rounded-lg text-[10px] font-bold">✅ Banı Kaldır</button>`
+                                : `<button type="button" onclick="adminToggleBanUser('${eUid}', '${safeName}', true)" class="bg-red-700/80 hover:bg-red-600 text-white px-2 py-1 rounded-lg text-[10px] font-bold">🚫 Banla</button>`}
+                            ${isMuted
+                                ? `<button type="button" onclick="adminToggleMuteUser('${eUid}', '${safeName}', false)" class="bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-200 border border-emerald-400/40 px-2 py-1 rounded-lg text-[10px] font-bold">🔊 Susturmayı Kaldır</button>`
+                                : `<button type="button" onclick="adminToggleMuteUser('${eUid}', '${safeName}', true)" class="bg-orange-700/70 hover:bg-orange-600 text-white px-2 py-1 rounded-lg text-[10px] font-bold">🔇 Sustur</button>`}
+                            <button type="button" onclick="adminToggleUserDetail('${eUid}')" class="bg-sky-900/70 hover:bg-sky-800 text-cyan-200 border border-sky-400/30 px-2 py-1 rounded-lg text-[10px] font-bold">ℹ️ Detay</button>
+                        </div>
+                        <div id="admin-detail-${eUid}" class="hidden bg-[#0b162b] border border-sky-400/20 rounded-xl p-2 text-[11px] text-sky-100 space-y-1"></div>`
+                        : '<span class="text-[10px] text-amber-300/80 font-semibold">👑 Yönetici Hesabı (Siz)</span>'}
+                    </div>`;
             }).join('');
         };
+
+        async function adminApplyBan(uid, name, res) {
+            const rec = {
+                banned: true,
+                reason: res.reason || 'Yönetici kararı ile yasaklandınız.',
+                by: 'WrtS Chat (Yönetici)',
+                at: Date.now()
+            };
+            if (res.ms > 0) rec.until = Date.now() + res.ms;
+            await db.ref(`banned_users/${uid}`).set(rec);
+            adminLog('ban', uid, name, `${res.label} — ${rec.reason}`);
+        }
 
         window.adminToggleBanUser = async function(targetUid, encName, shouldBan) {
             if (!isAuthorizedAdmin()) return;
             const targetName = decodeURIComponent(encName || 'Kullanıcı');
             if (shouldBan) {
-                const reason = prompt(`${targetName} için ban sebebi yazın:`, "Yönetici kararı ile yasaklandınız.");
-                if (reason === null) return;
-                await db.ref(`banned_users/${targetUid}`).set({
-                    banned: true,
-                    reason: reason.trim() || "Yönetici kararı ile yasaklandınız.",
-                    by: 'WrtS Chat (Yönetici)',
-                    at: Date.now()
-                });
-                showToast(`${targetName} banlandı!`);
+                const res = await adminAskDuration(`${targetName} için ban`, 'Yönetici kararı ile yasaklandınız.');
+                if (!res) return;
+                await adminApplyBan(targetUid, targetName, res);
+                showToast(`${targetName} banlandı (${res.label}).`);
             } else {
                 await db.ref(`banned_users/${targetUid}`).remove();
                 await db.ref(`bot_warnings/${targetUid}`).remove();
+                adminLog('unban', targetUid, targetName, 'Ban kaldırıldı');
                 showToast(`${targetName} banı kaldırıldı.`);
+            }
+            loadAdminUsersList();
+        };
+
+        window.adminToggleMuteUser = async function(targetUid, encName, shouldMute) {
+            if (!isAuthorizedAdmin()) return;
+            const targetName = decodeURIComponent(encName || 'Kullanıcı');
+            if (shouldMute) {
+                const res = await adminAskDuration(`${targetName} için susturma`, 'Sohbet kurallarını ihlal ettiğin için susturuldun.');
+                if (!res) return;
+                await db.ref(`user_mutes/${targetUid}`).set({
+                    until: res.ms > 0 ? Date.now() + res.ms : 0,
+                    reason: res.reason,
+                    by: 'WrtS Chat (Yönetici)',
+                    at: Date.now()
+                });
+                adminLog('mute', targetUid, targetName, `${res.label} — ${res.reason}`);
+                showToast(`${targetName} susturuldu (${res.label}).`);
+            } else {
+                await db.ref(`user_mutes/${targetUid}`).remove();
+                adminLog('unmute', targetUid, targetName, 'Susturma kaldırıldı');
+                showToast(`${targetName} susturması kaldırıldı.`);
             }
             loadAdminUsersList();
         };
@@ -1227,16 +1479,182 @@
             const targetName = decodeURIComponent(encName || 'Kullanıcı');
             const warnMsg = prompt(`${targetName} kullanıcısına gönderilecek sistem uyarısını yazın:`, "Lütfen sohbet kurallarına uyun, aksi halde hesabınız yasaklanacaktır.");
             if (!warnMsg || !warnMsg.trim()) return;
-
             await db.ref(`system_warnings/${targetUid}`).push({
                 text: warnMsg.trim(),
                 by: 'WrtS Sistem Yönetimi',
                 at: Date.now(),
                 seen: false
             });
+            adminLog('warn', targetUid, targetName, warnMsg.trim().slice(0, 120));
             showToast(`${targetName} kullanıcısına sistem uyarısı atıldı!`);
         };
 
+        async function adminLoadUserDetail(uid) {
+            const box = document.getElementById(`admin-detail-${uid}`);
+            if (!box) return;
+            box.innerHTML = '<p class="text-sky-300/60">Yükleniyor...</p>';
+            const [lgSnap, msgSnap, warnSnap] = await Promise.all([
+                db.ref(`leagues/${uid}`).once('value'),
+                db.ref(`stats/${uid}/msgs`).once('value'),
+                db.ref(`bot_warnings/${uid}`).once('value')
+            ]);
+            const st = activeUsersData[uid] || {};
+            const reg = registryUsersData[uid] || {};
+            const tier = getLeagueInfo((lgSnap.val() && lgSnap.val().lp) || 0);
+            const online = st.state === 'online';
+            const safeName = encodeURIComponent(reg.name || 'Kullanıcı');
+            const eUid = escapeHtml(uid);
+            box.innerHTML = `
+                <div>Durum: <b class="${online ? 'text-emerald-400' : 'text-slate-400'}">${online ? 'Çevrimiçi' : 'Çevrimdışı'}</b></div>
+                <div>Son görülme: <b>${online ? 'Şu an aktif' : (st.lastSeen ? formatDateTimeTR(st.lastSeen) : 'Kayıt yok')}</b></div>
+                <div>Lig: <b>${tier.icon} ${tier.name} • ${tier.lp} LP</b></div>
+                <div>Toplam mesaj: <b>${Number(msgSnap.val()) || 0}</b></div>
+                <div>Bot uyarısı: <b>${Number(warnSnap.val()) || 0}/3</b></div>
+                <div>Bulunduğu oda: <b>${escapeHtml(getRoomLabel(st.roomId || reg.roomId || 'genel', st.roomName || reg.roomName || ''))}</b></div>
+                <div class="break-all text-[10px] text-sky-300/60">UID: ${eUid}</div>
+                <div class="flex gap-1.5 pt-1">
+                    <button type="button" onclick="adminAdjustLP('${eUid}', '${safeName}', 'add')" class="bg-emerald-600/30 text-emerald-200 border border-emerald-400/40 px-2 py-1 rounded-lg text-[10px] font-bold">➕ LP Ver / Al</button>
+                    <button type="button" onclick="adminAdjustLP('${eUid}', '${safeName}', 'reset')" class="bg-red-950/70 text-red-300 border border-red-500/40 px-2 py-1 rounded-lg text-[10px] font-bold">♻️ LP Sıfırla</button>
+                </div>`;
+        }
+
+        window.adminToggleUserDetail = function(uid) {
+            const box = document.getElementById(`admin-detail-${uid}`);
+            if (!box) return;
+            if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
+            box.classList.remove('hidden');
+            adminLoadUserDetail(uid);
+        };
+
+        window.adminAdjustLP = async function(uid, encName, mode) {
+            if (!isAuthorizedAdmin()) return;
+            const name = decodeURIComponent(encName || 'Kullanıcı');
+            let delta = 0;
+            if (mode === 'add') {
+                const raw = prompt(`${name} için LP miktarı (eksi yazarsan düşer):`, '50');
+                if (raw === null) return;
+                delta = Math.trunc(Number(raw));
+                if (!Number.isFinite(delta) || delta === 0 || Math.abs(delta) > 100000) return showToast("Geçerli bir sayı gir.", 'error');
+            } else if (!confirm(`${name} kullanıcısının LP'si sıfırlansın mı?`)) {
+                return;
+            }
+            const reg = registryUsersData[uid] || {};
+            let finalLp = 0;
+            await db.ref(`leagues/${uid}`).transaction(curr => {
+                const prev = (curr && typeof curr.lp === 'number') ? curr.lp : 0;
+                const next = mode === 'reset' ? 0 : Math.max(0, prev + delta);
+                const tier = getLeagueInfo(next);
+                finalLp = next;
+                return {
+                    ...(curr || {}),
+                    name: (curr && curr.name) || reg.name || name,
+                    avatar: (curr && curr.avatar) || reg.avatar || 'https://ui-avatars.com/api/?name=U',
+                    lp: next,
+                    leagueId: tier.id,
+                    leagueName: tier.name,
+                    leagueIcon: tier.icon,
+                    updatedAt: Date.now()
+                };
+            });
+            adminLog(mode === 'reset' ? 'lp_reset' : 'lp_adjust', uid, name, mode === 'reset' ? 'LP sıfırlandı' : `${delta > 0 ? '+' : ''}${delta} LP → ${finalLp}`);
+            showToast(`${name}: ${finalLp} LP`);
+            adminLoadUserDetail(uid);
+        };
+
+        // ---------- Şikayetler ----------
+        window.reportMessageEnc = async function(room, key, encText, encName, senderUid) {
+            if (!currentUser || !senderUid || senderUid === currentUser.uid) return;
+            const mEl = document.getElementById(`menu-${key}`);
+            if (mEl) { mEl.classList.add('hidden'); mEl.classList.remove('flex'); }
+            const id = `${key}_${currentUser.uid}`;
+            try {
+                const exist = await db.ref(`reports/${id}`).once('value');
+                if (exist.exists()) return showToast("Bu mesajı zaten şikayet ettin.", 'error');
+                const reason = prompt("Şikayet sebebi (isteğe bağlı):", "");
+                if (reason === null) return;
+                await db.ref(`reports/${id}`).set({
+                    room,
+                    msgKey: key,
+                    msgText: decodeURIComponent(encText || '').slice(0, 200),
+                    senderUid,
+                    senderName: decodeURIComponent(encName || 'İsimsiz'),
+                    reporterUid: currentUser.uid,
+                    reporterName: getMyData().name,
+                    reason: reason.trim().slice(0, 140),
+                    status: 'open',
+                    at: Date.now()
+                });
+                showToast("Şikayetin yöneticilere iletildi.");
+            } catch (_) {
+                showToast("Şikayet gönderilemedi.", 'error');
+            }
+        };
+
+        window.loadAdminReports = async function() {
+            if (!isAuthorizedAdmin()) return;
+            const listEl = document.getElementById('admin-reports-list');
+            if (!listEl) return;
+            listEl.innerHTML = '<p class="text-xs text-sky-300/60 text-center py-3">Yükleniyor...</p>';
+            const snap = await db.ref('reports').limitToLast(100).once('value');
+            const entries = Object.entries(snap.val() || {})
+                .filter(([, r]) => r && r.status !== 'closed')
+                .sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+            adminOpenReportCount = entries.length;
+            renderAdminTabs();
+            if (!entries.length) {
+                listEl.innerHTML = '<p class="text-xs text-sky-300/60 text-center py-3">Açık şikayet yok. 🎉</p>';
+                return;
+            }
+            listEl.innerHTML = entries.map(([id, r]) => `
+                <div class="bg-[#070e1d] border border-amber-400/30 rounded-2xl p-2.5 space-y-1.5 text-xs">
+                    <div class="flex justify-between gap-2 text-[10px] text-sky-300/70">
+                        <span>${escapeHtml(r.reporterName || '?')} → <b class="text-amber-300">${escapeHtml(r.senderName || '?')}</b></span>
+                        <span class="shrink-0">${escapeHtml(formatDateTimeTR(r.at))}</span>
+                    </div>
+                    <div class="text-[10px] text-cyan-300">${escapeHtml(getRoomLabel(r.room))}</div>
+                    <div class="bg-[#0b162b] border border-sky-400/20 rounded-xl p-2 text-sky-100 break-words">${escapeHtml(r.msgText || 'Medya')}</div>
+                    ${r.reason ? `<div class="text-[11px] text-sky-200/80">Sebep: ${escapeHtml(r.reason)}</div>` : ''}
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        <button type="button" onclick="adminReportAction('${escapeHtml(id)}', 'delete')" class="bg-red-700/80 text-white px-2 py-1 rounded-lg text-[10px] font-bold">🗑️ Mesajı Sil</button>
+                        <button type="button" onclick="adminReportAction('${escapeHtml(id)}', 'warn')" class="bg-amber-600/30 text-amber-200 border border-amber-400/40 px-2 py-1 rounded-lg text-[10px] font-bold">⚠️ Uyar</button>
+                        <button type="button" onclick="adminReportAction('${escapeHtml(id)}', 'ban')" class="bg-red-950/70 text-red-300 border border-red-500/40 px-2 py-1 rounded-lg text-[10px] font-bold">🚫 Banla</button>
+                        <button type="button" onclick="adminReportAction('${escapeHtml(id)}', 'close')" class="bg-emerald-600/30 text-emerald-200 border border-emerald-400/40 px-2 py-1 rounded-lg text-[10px] font-bold">✅ Kapat</button>
+                    </div>
+                </div>`).join('');
+        };
+
+        window.adminReportAction = async function(id, action) {
+            if (!isAuthorizedAdmin()) return;
+            const snap = await db.ref(`reports/${id}`).once('value');
+            const r = snap.val();
+            if (!r) return loadAdminReports();
+            const name = r.senderName || 'Kullanıcı';
+            if (action !== 'close' && (r.senderUid === currentUser.uid || r.senderUid === WRTS_BOT_ID)) {
+                return showToast("Bu hesaba işlem uygulanamaz.", 'error');
+            }
+            if (action === 'delete') {
+                await db.ref(`odalar/${r.room}/${r.msgKey}`).remove();
+                adminLog('msg_delete', r.senderUid, name, `Şikayetten silindi (${getRoomLabel(r.room)})`);
+                showToast("Mesaj silindi.");
+            } else if (action === 'warn') {
+                const msg = prompt(`${name} kullanıcısına uyarı:`, "Bir mesajın şikayet edildi. Lütfen sohbet kurallarına uyun.");
+                if (!msg || !msg.trim()) return;
+                await db.ref(`system_warnings/${r.senderUid}`).push({ text: msg.trim(), by: 'WrtS Sistem Yönetimi', at: Date.now(), seen: false });
+                adminLog('warn', r.senderUid, name, msg.trim().slice(0, 120));
+                showToast("Uyarı gönderildi.");
+            } else if (action === 'ban') {
+                const res = await adminAskDuration(`${name} için ban`, 'Şikayet üzerine yasaklandınız.');
+                if (!res) return;
+                await adminApplyBan(r.senderUid, name, res);
+                showToast(`${name} banlandı (${res.label}).`);
+            } else if (action === 'close') {
+                await db.ref(`reports/${id}`).update({ status: 'closed', closedBy: getMyData().name, closedAt: Date.now() });
+                adminLog('report_close', r.senderUid, name, 'Şikayet kapatıldı');
+                loadAdminReports();
+            }
+        };
+
+        // ---------- Mesajlar ----------
         window.loadAdminRoomMessages = async function() {
             if (!isAuthorizedAdmin()) return;
             const labelEl = document.getElementById('admin-current-room-label');
@@ -1265,11 +1683,216 @@
         window.adminDeleteRoomMessage = async function(msgKey) {
             if (!isAuthorizedAdmin()) return;
             await db.ref(`odalar/${currentRoom}/${msgKey}`).remove();
+            adminLog('msg_delete', '', '', `Mesaj silindi (${getRoomLabel(currentRoom)})`);
             showToast("Mesaj yönetici tarafından silindi.");
             loadAdminRoomMessages();
         };
 
-        window.acknowledgeSystemWarning = function() {
+        // ---------- Odalar (kilit, yavaş mod, silme, toplu duyuru) ----------
+        function adminAllRooms() {
+            const base = [
+                { id: 'genel', label: '# Genel' },
+                { id: 'sohbet', label: '# Muhabbet' },
+                { id: 'oyun', label: '# Oyun' }
+            ];
+            const dyn = Object.entries(customRoomsData)
+                .filter(([id]) => id.startsWith('oda_'))
+                .map(([id, info]) => ({ id, label: `# ${info.name}`, custom: true }));
+            return [...base, ...dyn];
+        }
+
+        window.renderAdminRooms = function() {
+            const el = document.getElementById('admin-rooms-list');
+            if (!el) return;
+            el.innerHTML = adminAllRooms().map(r => {
+                const locked = !!roomLocksMap[r.id];
+                const slow = Number(roomSlowMap[r.id]) || 0;
+                const eId = escapeHtml(r.id);
+                const opts = [0, 5, 10, 30, 60].map(v =>
+                    `<option value="${v}" ${v === slow ? 'selected' : ''}>${v === 0 ? 'Yavaş mod kapalı' : 'Yavaş mod: ' + v + ' sn'}</option>`).join('');
+                return `
+                    <div class="bg-[#070e1d] border ${locked ? 'border-red-500/50' : 'border-sky-400/25'} rounded-2xl p-2.5 space-y-2">
+                        <div class="text-xs font-bold text-sky-100 truncate">${escapeHtml(r.label)} ${locked ? '<span class="ml-1 bg-red-600 text-white text-[9px] px-1.5 py-0.2 rounded-full">KİLİTLİ</span>' : ''}</div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="adminToggleRoomLock('${eId}')" class="${locked ? 'bg-emerald-600/30 text-emerald-200 border-emerald-400/40' : 'bg-orange-700/70 text-white border-orange-400/40'} border px-2 py-1 rounded-lg text-[10px] font-bold">${locked ? '🔓 Kilidi Aç' : '🔒 Kilitle'}</button>
+                            <select onchange="adminSetSlowmode('${eId}', this.value)" class="bg-[#0b162b] border border-sky-400/30 rounded-lg px-1.5 py-1 text-[10px] text-sky-100">${opts}</select>
+                            ${r.custom ? `<button type="button" onclick="adminDeleteRoom('${eId}')" class="bg-red-950/70 text-red-300 border border-red-500/40 px-2 py-1 rounded-lg text-[10px] font-bold">🗑️ Odayı Sil</button>` : ''}
+                        </div>
+                    </div>`;
+            }).join('');
+        };
+
+        window.adminToggleRoomLock = async function(roomId) {
+            if (!isAuthorizedAdmin()) return;
+            const label = getRoomLabel(roomId);
+            if (roomLocksMap[roomId]) {
+                await db.ref(`room_locks/${roomId}`).remove();
+                adminLog('room_unlock', '', '', label);
+                showToast(`${label} kilidi açıldı.`);
+            } else {
+                await db.ref(`room_locks/${roomId}`).set(true);
+                adminLog('room_lock', '', '', label);
+                showToast(`${label} kilitlendi (yönetici hariç kimse yazamaz).`);
+            }
+        };
+
+        window.adminSetSlowmode = async function(roomId, value) {
+            if (!isAuthorizedAdmin()) return;
+            const sec = Math.max(0, Number(value) || 0);
+            if (sec === 0) await db.ref(`room_slowmode/${roomId}`).remove();
+            else await db.ref(`room_slowmode/${roomId}`).set(sec);
+            adminLog('slowmode', '', '', `${getRoomLabel(roomId)}: ${sec ? sec + ' sn' : 'kapalı'}`);
+            showToast(sec ? `Yavaş mod: ${sec} sn` : "Yavaş mod kapatıldı.");
+        };
+
+        window.adminDeleteRoom = async function(roomId) {
+            if (!isAuthorizedAdmin() || !roomId.startsWith('oda_')) return;
+            const label = getRoomLabel(roomId);
+            if (!confirm(`${label} odası ve tüm mesajları silinsin mi?`)) return;
+            await Promise.all([
+                db.ref(`oda_listesi/${roomId}`).remove(),
+                db.ref(`odalar/${roomId}`).remove(),
+                db.ref(`announcements/${roomId}`).remove(),
+                db.ref(`pinned/${roomId}`).remove(),
+                db.ref(`room_locks/${roomId}`).remove(),
+                db.ref(`room_slowmode/${roomId}`).remove()
+            ]);
+            adminLog('room_delete', '', '', label);
+            if (currentRoom === roomId) { currentRoom = 'genel'; renderTopRooms(); loadRoom('genel'); }
+            showToast(`${label} silindi.`);
+        };
+
+        window.adminBroadcastAnnouncement = async function() {
+            if (!isAuthorizedAdmin()) return;
+            const inp = document.getElementById('admin-broadcast-input');
+            const text = (inp ? inp.value : '').trim();
+            if (!text) return showToast("Duyuru metni yaz.", 'error');
+            const payload = { text: filterBadWords(text), by: 'Yönetim', time: Date.now() };
+            const rooms = adminAllRooms();
+            await Promise.all(rooms.map(r => db.ref(`announcements/${r.id}`).set(payload)));
+            adminLog('broadcast', '', '', `${rooms.length} odaya: ${text.slice(0, 100)}`);
+            inp.value = '';
+            showToast(`Duyuru ${rooms.length} odaya yayınlandı.`);
+        };
+
+        // ---------- Yasaklı kelimeler ----------
+        window.renderAdminWords = function() {
+            const el = document.getElementById('admin-words-list');
+            if (!el) return;
+            const entries = Object.entries(extraBadWordsMap).filter(([, w]) => typeof w === 'string');
+            if (!entries.length) {
+                el.innerHTML = '<p class="text-xs text-sky-300/60 italic py-2">Henüz eklenmiş kelime yok. (Kodda hazır gelen küfür listesi ayrıca çalışır.)</p>';
+                return;
+            }
+            el.innerHTML = entries.map(([k, w]) => `
+                <span class="inline-flex items-center gap-1 bg-[#070e1d] border border-amber-400/35 rounded-full pl-2.5 pr-1.5 py-1 text-[11px] text-amber-200 font-bold">
+                    ${escapeHtml(w)}
+                    <button type="button" onclick="adminRemoveBannedWord('${escapeHtml(k)}')" class="text-rose-400 hover:text-rose-300 font-black leading-none" title="Sil">×</button>
+                </span>`).join('');
+        };
+
+        window.adminAddBannedWord = async function(e) {
+            e.preventDefault();
+            if (!isAuthorizedAdmin()) return;
+            const inp = document.getElementById('admin-word-input');
+            const word = (inp ? inp.value : '').trim().toLocaleLowerCase('tr-TR');
+            if (word.length < 2) return showToast("Kelime en az 2 harf olmalı.", 'error');
+            const all = [...profanityWordList, ...extraBadWords];
+            if (all.includes(word)) return showToast("Bu kelime zaten listede.", 'error');
+            await db.ref('banned_words').push(word);
+            adminLog('word_add', '', '', word);
+            inp.value = '';
+            showToast("Kelime eklendi.");
+        };
+
+        window.adminRemoveBannedWord = async function(key) {
+            if (!isAuthorizedAdmin()) return;
+            const w = extraBadWordsMap[key];
+            await db.ref(`banned_words/${key}`).remove();
+            adminLog('word_remove', '', '', w || '');
+            showToast("Kelime kaldırıldı.");
+        };
+
+        // ---------- İstatistik ----------
+        window.loadAdminStats = async function() {
+            if (!isAuthorizedAdmin()) return;
+            const body = document.getElementById('admin-stats-body');
+            if (!body) return;
+            body.innerHTML = '<p class="col-span-2 text-xs text-sky-300/60 text-center py-3">Hesaplanıyor...</p>';
+
+            const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
+            const rooms = adminAllRooms();
+            const [regSnap, banSnap, muteSnap, repSnap, ...roomSnaps] = await Promise.all([
+                db.ref('users_registry').once('value'),
+                db.ref('banned_users').once('value'),
+                db.ref('user_mutes').once('value'),
+                db.ref('reports').limitToLast(100).once('value'),
+                ...rooms.map(r => db.ref(`odalar/${r.id}`).limitToLast(500).once('value'))
+            ]);
+
+            const total = Object.keys(regSnap.val() || {}).filter(u => u !== WRTS_BOT_ID).length;
+            const online = Object.entries(activeUsersData).filter(([uid, u]) => u && u.state === 'online' && uid !== WRTS_BOT_ID).length;
+            const banned = Object.values(banSnap.val() || {}).filter(isBanActive).length;
+            const muted = Object.values(muteSnap.val() || {}).filter(isMuteActive).length;
+            const openReports = Object.values(repSnap.val() || {}).filter(r => r && r.status !== 'closed').length;
+            let todayMsgs = 0;
+            roomSnaps.forEach(s => s.forEach(c => { const m = c.val(); if (m && m.zaman >= startOfDay.getTime()) todayMsgs++; }));
+
+            const tiles = [
+                ['👥', 'Toplam üye', total],
+                ['🟢', 'Çevrimiçi', online],
+                ['💬', 'Bugünkü mesaj', todayMsgs],
+                ['🏠', 'Oda sayısı', rooms.length],
+                ['🚫', 'Aktif ban', banned],
+                ['🔇', 'Susturulan', muted],
+                ['🚩', 'Açık şikayet', openReports],
+                ['🔤', 'Eklenen yasaklı kelime', Object.keys(extraBadWordsMap).length],
+                ['🔒', 'Kilitli oda', Object.values(roomLocksMap).filter(Boolean).length],
+                ['🐢', 'Yavaş modlu oda', Object.values(roomSlowMap).filter(v => Number(v) > 0).length]
+            ];
+            body.innerHTML = tiles.map(([ic, label, val]) => `
+                <div class="bg-[#070e1d] border border-sky-400/25 rounded-2xl p-3 text-center">
+                    <div class="text-lg">${ic}</div>
+                    <div class="text-xl font-black text-cyan-300">${val}</div>
+                    <div class="text-[10px] text-sky-200/75">${label}</div>
+                </div>`).join('') +
+                `<p class="col-span-2 text-[10px] text-sky-300/55 text-center">Bugünkü mesaj: her odanın son 500 mesajı taranır.</p>`;
+        };
+
+        // ---------- İşlem geçmişi ----------
+        const ADMIN_ACTION_LABELS = {
+            ban: '🚫 Ban', unban: '✅ Ban kaldırıldı', mute: '🔇 Susturma', unmute: '🔊 Susturma kalktı',
+            warn: '⚠️ Uyarı', msg_delete: '🗑️ Mesaj silindi', lp_adjust: '➕ LP değişti', lp_reset: '♻️ LP sıfırlandı',
+            room_lock: '🔒 Oda kilitlendi', room_unlock: '🔓 Oda kilidi açıldı', slowmode: '🐢 Yavaş mod',
+            room_delete: '🗑️ Oda silindi', broadcast: '📢 Toplu duyuru', word_add: '🔤 Kelime eklendi',
+            word_remove: '🔤 Kelime kaldırıldı', report_close: '✅ Şikayet kapandı'
+        };
+
+        window.loadAdminLogs = async function() {
+            if (!isAuthorizedAdmin()) return;
+            const el = document.getElementById('admin-logs-list');
+            if (!el) return;
+            el.innerHTML = '<p class="text-xs text-sky-300/60 text-center py-3">Yükleniyor...</p>';
+            const snap = await db.ref('admin_logs').limitToLast(60).once('value');
+            const entries = Object.values(snap.val() || {}).sort((a, b) => (b.at || 0) - (a.at || 0));
+            if (!entries.length) {
+                el.innerHTML = '<p class="text-xs text-sky-300/60 text-center py-3">Henüz kayıtlı işlem yok.</p>';
+                return;
+            }
+            el.innerHTML = entries.map(l => `
+                <div class="bg-[#070e1d] border border-sky-400/20 rounded-xl p-2 text-[11px]">
+                    <div class="flex justify-between gap-2">
+                        <span class="font-bold text-amber-300">${escapeHtml(ADMIN_ACTION_LABELS[l.action] || l.action || 'İşlem')}</span>
+                        <span class="text-[10px] text-sky-300/60 shrink-0">${escapeHtml(formatDateTimeTR(l.at))}</span>
+                    </div>
+                    ${l.targetName ? `<div class="text-sky-100">Hedef: <b>${escapeHtml(l.targetName)}</b></div>` : ''}
+                    ${l.detail ? `<div class="text-sky-200/80 break-words">${escapeHtml(l.detail)}</div>` : ''}
+                    <div class="text-[10px] text-sky-300/50">İşlemi yapan: ${escapeHtml(l.by || '?')}</div>
+                </div>`).join('');
+        };
+
+        
+window.acknowledgeSystemWarning = function() {
             if (currentUser && activeWarningKey) {
                 db.ref(`system_warnings/${currentUser.uid}/${activeWarningKey}`).remove().catch(() => {});
                 activeWarningKey = null;
@@ -1699,6 +2322,10 @@
                 const reg = new RegExp(w, 'gi');
                 res = res.replace(reg, '***');
             });
+            extraBadWords.forEach(w => {
+                const reg = new RegExp(String(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+                res = res.replace(reg, '***');
+            });
             return res;
         }
 
@@ -2108,7 +2735,7 @@
             });
         };
 
-        const defaultGifList = [
+        const giphyGifs = [
             "https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif",
             "https://media.giphy.com/media/13HgwGsXF0aiGY/giphy.gif",
             "https://media.giphy.com/media/9uIZuMGuWExxBLagNa/giphy.gif",
@@ -2118,6 +2745,38 @@
             "https://media.giphy.com/media/3o7TKSjRrfIPjeiOkM/giphy.gif",
             "https://media.giphy.com/media/5GoVL4DAbHCX1gOkBs/giphy.gif"
         ];
+
+        // Dışarıdan bağlantı gerektirmeyen, hareketli yerleşik tepkiler (her emoji yalnızca bir kez)
+        const REACTION_DEFS = [
+            { e: '👏', t: 'Alkış',       a: 'scale',  v: '1;1.3;1',          d: '0.6s' },
+            { e: '❤️', t: 'Kalp',        a: 'scale',  v: '1;1.35;1;1.2;1',   d: '0.9s' },
+            { e: '🔥', t: 'Ateş',        a: 'scale',  v: '1;1.2;0.95;1.25;1',d: '0.7s' },
+            { e: '😂', t: 'Kahkaha',     a: 'rotate', v: '-14;14;-14',       d: '0.5s' },
+            { e: '🎉', t: 'Kutlama',     a: 'move',   v: '0 8;0 -14;0 8',    d: '0.7s' },
+            { e: '😎', t: 'Havalı',      a: 'rotate', v: '-8;8;-8',          d: '1.6s' },
+            { e: '🤔', t: 'Düşünüyor',   a: 'rotate', v: '-10;10;-10',       d: '1.2s' },
+            { e: '😴', t: 'Uyuyor',      a: 'move',   v: '0 -6;0 8;0 -6',    d: '2s'   },
+            { e: '💯', t: 'Yüz Puan',    a: 'scale',  v: '1;1.25;1',         d: '0.8s' },
+            { e: '🙏', t: 'Teşekkürler', a: 'move',   v: '0 6;0 -8;0 6',     d: '1s'   },
+            { e: '👀', t: 'Bakıyor',     a: 'move',   v: '-16 0;16 0;-16 0', d: '1.1s' },
+            { e: '⛄', t: 'Kardan Adam', a: 'move',   v: '0 8;0 -12;0 8',    d: '0.9s' },
+            { e: '🚀', t: 'Roket',       a: 'move',   v: '-10 10;10 -10;-10 10', d: '1.2s' },
+            { e: '😭', t: 'Ağlıyor',     a: 'rotate', v: '-6;6;-6',          d: '0.35s'},
+            { e: '🥳', t: 'Parti',       a: 'rotate', v: '-18;18;-18',       d: '0.6s' },
+            { e: '👍', t: 'Süper',       a: 'move',   v: '0 4;0 -12;0 4',    d: '0.7s' }
+        ];
+        function buildReactionGif(def) {
+            const type = def.a === 'move' ? 'translate' : def.a;
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" width="200" height="150">` +
+                `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#172a45"/><stop offset="1" stop-color="#0b132b"/></linearGradient></defs>` +
+                `<rect width="200" height="150" rx="18" fill="url(#g)"/>` +
+                `<g transform="translate(100 62)"><g><animateTransform attributeName="transform" type="${type}" values="${def.v}" dur="${def.d}" repeatCount="indefinite"/>` +
+                `<text x="0" y="0" font-size="62" text-anchor="middle" dominant-baseline="central">${def.e}</text></g></g>` +
+                `<text x="100" y="130" font-size="15" font-family="sans-serif" font-weight="bold" fill="#7dd3fc" text-anchor="middle">${def.t}</text></svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+        // Aynı bağlantı iki kez listelenmesin
+        const defaultGifList = [...new Set([...giphyGifs, ...REACTION_DEFS.map(buildReactionGif)])];
 
         function loadMyList(prefix) {
             if (!currentUser) return [];
@@ -2147,6 +2806,7 @@
             img.src = src;
             img.className = imgClass + ' cursor-pointer bg-[#070e1d]';
             img.addEventListener('click', onPick);
+            if (!onRemove) img.addEventListener('error', () => wrap.remove());
             wrap.appendChild(img);
             if (onRemove) {
                 const x = document.createElement('button');
@@ -2252,6 +2912,7 @@
                 const small = await compressStickerDataUrl(ev.target.result, 256);
                 if (!small) return showToast("Görsel okunamadı.", 'error');
                 const mine = loadMyList('wrts_stickers_');
+                if (mine.includes(small)) return showToast("Bu çıkartma zaten ekli.", 'error');
                 mine.unshift(small);
                 if (!saveMyList('wrts_stickers_', mine)) return;
                 renderStickerGrid();
@@ -2261,17 +2922,20 @@
         };
 
         window.sendGIF = url => {
+            if (!canSendNow()) return;
             const md = getMyData();
             db.ref('odalar/' + currentRoom).push({ uid: currentUser.uid, isim: md.name, avatar: md.avatar, activity: md.activity, url, type: 'gif', zaman: Date.now() });
             closeModal('gif-modal'); playWhatsAppSound('send');
         };
         window.sendSticker = src => {
+            if (!canSendNow()) return;
             const md = getMyData();
             db.ref('odalar/' + currentRoom).push({ uid: currentUser.uid, isim: md.name, avatar: md.avatar, activity: md.activity, url: src, mesaj: '', type: 'sticker', zaman: Date.now() });
             closeModal('sticker-modal'); playWhatsAppSound('send');
         };
         window.sendGameInvite = () => {
             if (!currentUser) return;
+            if (!canSendNow()) return;
             const md = getMyData();
             db.ref('odalar/' + currentRoom).push({
                 uid: currentUser.uid,
@@ -2286,6 +2950,7 @@
         };
         window.sendChessInvite = () => {
             if (!currentUser) return;
+            if (!canSendNow()) return;
             const md = getMyData();
             db.ref('odalar/' + currentRoom).push({
                 uid: currentUser.uid,
@@ -2671,19 +3336,47 @@
                     adminMenuBtn.classList.toggle('hidden', !isAuthorizedAdmin());
                 }
 
-                // Ban durumu dinleyicisi
+                // Ban durumu dinleyicisi (süreli ban destekli)
+                let banExpiryTimer = null;
                 db.ref(`banned_users/${user.uid}`).on('value', snap => {
                     const bVal = snap.val();
                     const bannedScreen = document.getElementById('banned-screen');
-                    if (bVal && bVal.banned && !isAuthorizedAdmin()) {
-                        document.getElementById('banned-reason-text').textContent = bVal.reason || 'Sistem kurallarını ihlal ettiğiniz için yasaklandınız.';
-                        bannedScreen.classList.remove('hidden');
-                        bannedScreen.classList.add('flex');
-                    } else {
+                    const reasonEl = document.getElementById('banned-reason-text');
+                    const hideBan = () => {
                         bannedScreen.classList.add('hidden');
                         bannedScreen.classList.remove('flex');
+                    };
+                    clearTimeout(banExpiryTimer);
+                    if (isBanActive(bVal) && !isAuthorizedAdmin()) {
+                        reasonEl.classList.add('whitespace-pre-line');
+                        reasonEl.textContent = (bVal.reason || 'Sistem kurallarını ihlal ettiğiniz için yasaklandınız.')
+                            + (bVal.until ? `\nBan bitiş: ${formatDateTimeTR(bVal.until)}` : '\nBu ban kalıcıdır.');
+                        bannedScreen.classList.remove('hidden');
+                        bannedScreen.classList.add('flex');
+                        if (bVal.until) {
+                            banExpiryTimer = setTimeout(hideBan, Math.min(Math.max(0, bVal.until - Date.now()), 2147483000) + 500);
+                        }
+                    } else {
+                        hideBan();
                     }
                 });
+
+                // Susturma, oda kilidi, yavaş mod ve yasaklı kelime dinleyicileri
+                db.ref(`user_mutes/${user.uid}`).on('value', snap => { myMuteInfo = snap.val(); });
+                db.ref('room_locks').on('value', snap => {
+                    roomLocksMap = snap.val() || {};
+                    if (adminModalOpen() && adminActiveTab === 'rooms') renderAdminRooms();
+                });
+                db.ref('room_slowmode').on('value', snap => {
+                    roomSlowMap = snap.val() || {};
+                    if (adminModalOpen() && adminActiveTab === 'rooms') renderAdminRooms();
+                });
+                db.ref('banned_words').on('value', snap => {
+                    extraBadWordsMap = snap.val() || {};
+                    extraBadWords = Object.values(extraBadWordsMap).filter(w => typeof w === 'string' && w);
+                    if (adminModalOpen() && adminActiveTab === 'words') renderAdminWords();
+                });
+                startAdminWatchers();
 
                 // Sistem uyarıları dinleyicisi
                 db.ref(`system_warnings/${user.uid}`).on('child_added', snap => {
@@ -3250,6 +3943,7 @@
                         <div class="flex gap-2 pt-0.5 flex-wrap">
                             <button type="button" onclick="setReplyToEnc('${escapeHtml(key)}', '${safeSenderEnc}', '${safePreviewEnc}')" class="text-cyan-300 font-bold">Yanıtla</button>
                             <button type="button" onclick="pinMessageEnc('${escapeHtml(room)}', '${escapeHtml(key)}', '${safePreviewEnc}', '${safeSenderEnc}')" class="text-emerald-400 font-bold">Sabitle</button>
+                            ${(!isMe && senderUid && senderUid !== WRTS_BOT_ID) ? `<button type="button" onclick="reportMessageEnc('${escapeHtml(room)}', '${escapeHtml(key)}', '${safePreviewEnc}', '${safeSenderEnc}', '${escapeHtml(senderUid)}')" class="text-amber-300 font-bold">Şikayet</button>` : ''}
                             ${isMe && data.type === 'text' ? `<button type="button" onclick="startEditMessageEnc('${escapeHtml(key)}', '${safePreviewEnc}')" class="text-sky-300 font-bold">Düzenle</button>` : ''}
                             ${isMe ? `<button type="button" onclick="db.ref('odalar/${escapeHtml(room)}/${escapeHtml(key)}').remove()" class="text-red-400 font-bold">Sil</button>` : ''}
                         </div>
@@ -3435,9 +4129,20 @@
         // ==================== HIZLI @ ETİKETLEME & / KOMUT MENÜSÜ ====================
         const ALLOWED_SLASH_COMMANDS = [
             { cmd: '/zar', label: '/zar', desc: 'Zar at (1-6)' },
+            { cmd: '/yazıtura', label: '/yazıtura', desc: 'Yazı veya Tura at' },
+            { cmd: '/8top', label: '/8top', desc: 'Sihirli 8 top: /8top soru', arg: true },
+            { cmd: '/sayı', label: '/sayı', desc: 'Rastgele sayı: /sayı 1 100', arg: true },
+            { cmd: '/seç', label: '/seç', desc: 'Birini seç: /seç A, B, C', arg: true },
+            { cmd: '/sıralama', label: '/sıralama', desc: 'Lig ilk 3' },
+            { cmd: '/saat', label: '/saat', desc: 'Saat ve tarih' },
+            { cmd: '/hesap', label: '/hesap', desc: 'Hesap makinesi: /hesap 12*5+3', arg: true },
+            { cmd: '/sayaç', label: '/sayaç', desc: 'Geri sayım: /sayaç 30', arg: true },
+            { cmd: '/profil', label: '/profil', desc: 'Kişi kartı: /profil @isim', arg: true },
+            { cmd: '/online', label: '/online', desc: 'Çevrimiçi kişiler' },
+            { cmd: '/istatistik', label: '/istatistik', desc: 'Kendi istatistiklerin' },
+            { cmd: '/temizle', label: '/temizle', desc: 'Kendi mesajlarını sil' },
             { cmd: '/wrts', label: '/wrts', desc: 'WrtS özellikleri' },
-            { cmd: '/instagram', label: '/instagram', desc: '@wrtschat hesabı' },
-            { cmd: '/yazıtura', label: '/yazıtura', desc: 'Yazı veya Tura at' }
+            { cmd: '/instagram', label: '/instagram', desc: '@wrtschat hesabı' }
         ];
 
         function updateSlashCommandAutocomplete() {
@@ -3473,13 +4178,196 @@
             const inp = document.getElementById('msg-input');
             const cmdBar = document.getElementById('command-bar');
             if (!inp) return;
-            inp.value = cmd;
+            const def = ALLOWED_SLASH_COMMANDS.find(c => c.cmd === cmd);
             if (cmdBar) {
                 cmdBar.classList.add('hidden');
                 cmdBar.innerHTML = '';
             }
+            if (def && def.arg) {
+                inp.value = cmd + ' ';
+                inp.focus();
+                return;
+            }
+            inp.value = cmd;
             document.getElementById('msg-form').requestSubmit();
         };
+
+        const EIGHT_BALL_ANSWERS = [
+            "Kesinlikle evet.", "Bence evet.", "Büyük ihtimalle.", "İşaretler olumlu.", "Şüphesiz.",
+            "Şu an net değil, tekrar sor.", "Daha sonra tekrar dene.", "Şimdi söylemesem daha iyi.", "Odaklan ve tekrar sor.", "Belki.",
+            "Hiç sanmam.", "Cevabım hayır.", "Kaynaklarım hayır diyor.", "Pek olası değil.", "Kesinlikle hayır.",
+            "Kar yağarsa olur.", "Sohbet konseyi evet diyor.", "Sohbet konseyi hayır diyor.", "Şansını zorlama.", "Git bir çay koy, sonra düşün."
+        ];
+        const countdownTimers = [];
+
+        function postCmdCard(title, text, room) {
+            const md = getMyData();
+            db.ref('odalar/' + (room || currentRoom)).push({
+                uid: currentUser.uid,
+                isim: md.name,
+                avatar: md.avatar,
+                activity: md.activity,
+                type: 'command_card',
+                cmdTitle: title,
+                mesaj: text,
+                zaman: Date.now(),
+                readBy: { [currentUser.uid]: true }
+            });
+            playWhatsAppSound('send');
+        }
+
+        function safeCalculate(expr) {
+            const cleaned = String(expr || '').replace(/,/g, '.').replace(/×/g, '*').replace(/÷/g, '/').replace(/\^/g, '**').trim();
+            if (!cleaned || cleaned.length > 80) return null;
+            if (!/^[0-9+\-*/().%\s]+$/.test(cleaned)) return null;
+            try {
+                const v = Function('"use strict"; return (' + cleaned + ');')();
+                return (typeof v === 'number' && isFinite(v)) ? v : null;
+            } catch (_) { return null; }
+        }
+
+        function findUserByNameArg(raw) {
+            const q = String(raw || '').replace(/^@/, '').replace(/_/g, ' ').trim().toLocaleLowerCase('tr-TR');
+            if (!q) return null;
+            const entries = Object.entries(registryUsersData).filter(([, u]) => u && u.name);
+            const exact = entries.find(([, u]) => u.name.toLocaleLowerCase('tr-TR') === q);
+            if (exact) return exact[0];
+            const part = entries.find(([, u]) => u.name.toLocaleLowerCase('tr-TR').includes(q));
+            return part ? part[0] : null;
+        }
+
+        async function buildProfileCardText(uid) {
+            const [lgSnap, stSnap] = await Promise.all([
+                db.ref('leagues/' + uid).once('value'),
+                db.ref('stats/' + uid + '/msgs').once('value')
+            ]);
+            const lp = (lgSnap.val() && lgSnap.val().lp) || 0;
+            const tier = getLeagueInfo(lp);
+            const msgs = Number(stSnap.val()) || 0;
+            const online = !!(activeUsersData[uid] && activeUsersData[uid].state === 'online');
+            return `${tier.icon} ${tier.name} • ${tier.lp} LP\n💬 Toplam mesaj: ${msgs}\n${online ? '🟢 Çevrimiçi' : '⚪ Çevrimdışı'}`;
+        }
+
+        function handleExtraSlashCommands(cmd, rest) {
+            const md = getMyData();
+
+            if (cmd === '/8top' || cmd === '/8ball') {
+                const q = filterBadWords(rest).slice(0, 120);
+                const ans = EIGHT_BALL_ANSWERS[Math.floor(Math.random() * EIGHT_BALL_ANSWERS.length)];
+                postCmdCard(`🎱 Sihirli 8 Top (${md.name})`, `${q ? '❓ ' + q + '\n' : ''}🔮 ${ans}`);
+                return true;
+            }
+
+            if (cmd === '/sayı' || cmd === '/sayi') {
+                const nums = rest.split(/\s+/).filter(Boolean).map(Number);
+                let lo = 1, hi = 100;
+                if (nums.length === 1 && Number.isFinite(nums[0])) hi = Math.floor(nums[0]);
+                if (nums.length >= 2 && Number.isFinite(nums[0]) && Number.isFinite(nums[1])) { lo = Math.floor(nums[0]); hi = Math.floor(nums[1]); }
+                if (lo > hi) [lo, hi] = [hi, lo];
+                if (Math.abs(lo) > 1e9 || Math.abs(hi) > 1e9) { showToast("Sayılar en fazla 1 milyar olabilir.", 'error'); return true; }
+                const n = Math.floor(Math.random() * (hi - lo + 1)) + lo;
+                postCmdCard(`🔢 Rastgele Sayı (${md.name})`, `${lo} - ${hi} arasında: ${n}`);
+                return true;
+            }
+
+            if (cmd === '/seç' || cmd === '/sec') {
+                let items = rest.split(',').map(x => x.trim()).filter(Boolean);
+                if (items.length < 2) items = rest.split(/\s+/).filter(Boolean);
+                items = items.slice(0, 20);
+                if (items.length < 2) { showToast("Kullanım: /seç A, B, C", 'error'); return true; }
+                const pick = items[Math.floor(Math.random() * items.length)];
+                postCmdCard(`🎯 Seçim (${md.name})`, `Seçenekler: ${filterBadWords(items.join(', '))}\n✅ Seçilen: ${filterBadWords(pick)}`);
+                return true;
+            }
+
+            if (cmd === '/sıralama' || cmd === '/siralama') {
+                db.ref('leagues').once('value').then(snap => {
+                    const top = Object.values(snap.val() || {}).filter(x => x && typeof x.lp === 'number')
+                        .sort((a, b) => b.lp - a.lp).slice(0, 3);
+                    if (!top.length) return showToast("Henüz lig kaydı yok.", 'error');
+                    const medals = ['🥇', '🥈', '🥉'];
+                    postCmdCard('🏅 Lig Sıralaması — İlk 3', top.map((u, i) => {
+                        const t = getLeagueInfo(u.lp);
+                        return `${medals[i]} ${u.name || 'İsimsiz'} — ${t.icon} ${t.name} • ${t.lp} LP`;
+                    }).join('\n'));
+                }).catch(() => showToast("Sıralama alınamadı.", 'error'));
+                return true;
+            }
+
+            if (cmd === '/saat') {
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                postCmdCard('🕒 Saat & Tarih', `${timeStr}\n${dateStr}`);
+                return true;
+            }
+
+            if (cmd === '/hesap' || cmd === '/calc') {
+                const result = safeCalculate(rest);
+                if (result === null) { showToast("Hesaplanamadı. Örnek: /hesap 12*5+3", 'error'); return true; }
+                postCmdCard('🧮 Hesap Makinesi', `${rest.trim()} = ${Number(result.toFixed(8))}`);
+                return true;
+            }
+
+            if (cmd === '/sayaç' || cmd === '/sayac') {
+                let sec = rest ? Math.floor(Number(rest)) : 30;
+                if (!Number.isFinite(sec) || sec < 3 || sec > 600) { showToast("Süre 3 ile 600 saniye arasında olmalı.", 'error'); return true; }
+                if (countdownTimers.length >= 3) { showToast("En fazla 3 sayaç aynı anda çalışabilir.", 'error'); return true; }
+                const room = currentRoom;
+                postCmdCard(`⏳ Sayaç Başladı (${md.name})`, `${formatSecondsMMSS(sec)} sonra haber verilecek.`, room);
+                const t = setTimeout(() => {
+                    const i = countdownTimers.indexOf(t);
+                    if (i >= 0) countdownTimers.splice(i, 1);
+                    if (currentUser) postCmdCard(`⏰ Süre Doldu (${md.name})`, `${formatSecondsMMSS(sec)} tamamlandı!`, room);
+                }, sec * 1000);
+                countdownTimers.push(t);
+                showToast("Sayaç için sayfayı açık tut.");
+                return true;
+            }
+
+            if (cmd === '/profil') {
+                const uid = rest ? findUserByNameArg(rest) : currentUser.uid;
+                if (!uid) { showToast("Böyle bir kullanıcı bulunamadı.", 'error'); return true; }
+                const name = uid === currentUser.uid ? md.name : ((registryUsersData[uid] && registryUsersData[uid].name) || 'Kullanıcı');
+                buildProfileCardText(uid).then(text => postCmdCard(`👤 Profil: ${name}`, text))
+                    .catch(() => showToast("Profil alınamadı.", 'error'));
+                return true;
+            }
+
+            if (cmd === '/online') {
+                const list = Object.entries(activeUsersData).filter(([, u]) => u && u.state === 'online')
+                    .map(([uid, u]) => {
+                        const name = u.name || (registryUsersData[uid] && registryUsersData[uid].name) || 'İsimsiz';
+                        return `🟢 ${name}${u.roomName ? ' (' + u.roomName + ')' : ''}`;
+                    });
+                postCmdCard(`🟢 Çevrimiçi (${list.length})`, list.length ? list.join('\n') : 'Şu an kimse çevrimiçi görünmüyor.');
+                return true;
+            }
+
+            if (cmd === '/istatistik' || cmd === '/stats') {
+                buildProfileCardText(currentUser.uid).then(text => postCmdCard(`📊 İstatistikler (${md.name})`, text))
+                    .catch(() => showToast("İstatistik alınamadı.", 'error'));
+                return true;
+            }
+
+            if (cmd === '/temizle') {
+                if (!confirm("Bu odadaki kendi mesajlarını silmek istediğine emin misin? (Son 300 mesaj taranır)")) return true;
+                const room = currentRoom;
+                db.ref('odalar/' + room).limitToLast(300).once('value').then(snap => {
+                    const updates = {};
+                    let count = 0;
+                    snap.forEach(child => {
+                        const m = child.val();
+                        if (m && m.uid === currentUser.uid) { updates[child.key] = null; count++; }
+                    });
+                    if (!count) return showToast("Silinecek mesajın yok.");
+                    return db.ref('odalar/' + room).update(updates).then(() => showToast(`${count} mesajın silindi.`));
+                }).catch(() => showToast("Mesajlar silinemedi.", 'error'));
+                return true;
+            }
+
+            return false;
+        }
 
         function handleSlashCommandExecution(rawCommand) {
             const normalized = rawCommand.trim().toLowerCase();
@@ -3527,8 +4415,10 @@
                 return true;
             }
 
+            if (handleExtraSlashCommands(cmd, rest)) return true;
+
             if (cmd === '/yardim' || cmd === '/help') {
-                showToast("Komutlar: /oda <Ad>, /karşılaştır A B, /zar, /yazıtura, /wrts, /instagram");
+                showToast("Yazmaya / ile başla; komut listesi açılır.");
                 return true;
             }
 
@@ -3709,6 +4599,7 @@
         document.getElementById('msg-form').onsubmit = async e => {
             e.preventDefault();
             const text = msgInput.value.trim(); if (!text) return;
+            if (!editingMessageKey && !canSendNow()) return;
             const muted = (await db.ref(`room_mutes/${currentRoom}/${currentUser.uid}`).once('value')).val();
             if (muted && !isAuthorizedAdmin()) return showToast("Bu odada susturuldun!", 'error');
 
@@ -3723,7 +4614,7 @@
                     msgInput.value = '';
                     return;
                 } else {
-                    return showToast("Geçerli komutlar: /oda <Ad>, /karşılaştır A B, /zar, /yazıtura, /wrts, /instagram", 'error');
+                    return showToast("Bilinmeyen komut. Yazmaya / ile başla; liste açılır.", 'error');
                 }
             }
 
@@ -3792,6 +4683,7 @@
         window.sendCodeSnippet = function() {
             const code = document.getElementById('code-content-input').value;
             if (!code.trim()) return;
+            if (!canSendNow()) return;
             const md = getMyData();
             db.ref('odalar/' + currentRoom).push({ uid: currentUser.uid, isim: md.name, avatar: md.avatar, activity: md.activity, type: 'code', code, zaman: Date.now() });
             document.getElementById('code-content-input').value = ''; closeModal('code-modal'); playWhatsAppSound('send');
@@ -3801,6 +4693,7 @@
             const o1 = document.getElementById('poll-opt1').value.trim();
             const o2 = document.getElementById('poll-opt2').value.trim();
             if (!q || !o1 || !o2) return;
+            if (!canSendNow()) return;
             const md = getMyData();
             db.ref('odalar/' + currentRoom).push({ uid: currentUser.uid, isim: md.name, avatar: md.avatar, activity: md.activity, type: 'poll', question: filterBadWords(q), opt1: filterBadWords(o1), opt2: filterBadWords(o2), votes: {}, zaman: Date.now() });
             closeModal('poll-modal'); playWhatsAppSound('send');
@@ -3809,6 +4702,7 @@
 
         document.getElementById('img-file').onchange = e => {
             const f = e.target.files[0]; if (!f) return;
+            if (!canSendNow()) { e.target.value = ''; return; }
             const r = new FileReader();
             r.onload = async ev => {
                 const compressedUrl = await compressImageDataUrl(ev.target.result, 720, 0.72);
@@ -3923,6 +4817,7 @@
             if (e && e.cancelable) e.preventDefault();
             if (!currentUser) return;
             if (mediaRecorder && mediaRecorder.state === 'recording') return;
+            if (!canSendNow()) return;
             try {
                 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                     return showToast("Tarayıcı mikrofon erişimini desteklemiyor.", 'error');
