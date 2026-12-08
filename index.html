@@ -103,6 +103,27 @@
     </style>
 </head>
 <body id="app-body" data-theme="winter" class="text-sky-50 h-[100dvh] w-full overflow-hidden flex flex-col justify-between relative">
+    <!-- BAN EKRANI -->
+    <div id="banned-screen" class="fixed inset-0 bg-[#04060c]/98 z-[100] hidden items-center justify-center p-4">
+        <div class="winter-card border border-red-500/60 p-6 rounded-3xl w-full max-w-sm text-center space-y-4 shadow-2xl">
+            <div class="text-4xl">🚫</div>
+            <h2 class="text-xl font-black text-red-400">Hesabınız Yasaklandı</h2>
+            <p id="banned-reason-text" class="text-xs text-sky-100/85 bg-red-950/60 border border-red-500/40 rounded-xl p-3">
+                Sistem kurallarını ihlal ettiğiniz için WrtS erişiminiz engellendi.
+            </p>
+            <button type="button" onclick="auth.signOut().then(() => window.location.reload())" class="w-full bg-red-700 hover:bg-red-600 py-2.5 rounded-xl text-xs font-bold text-white">Çıkış Yap</button>
+        </div>
+    </div>
+
+    <!-- SİSTEM UYARISI POPUP MODALI -->
+    <div id="system-warning-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[95] hidden items-center justify-center p-4">
+        <div class="winter-card border-2 border-amber-400/80 rounded-3xl p-5 w-full max-w-sm space-y-3 text-center shadow-2xl">
+            <div class="text-3xl">⚠️</div>
+            <h3 class="font-black text-amber-300 text-base">Sistem Uyarısı</h3>
+            <p id="system-warning-text" class="text-xs text-sky-100 bg-amber-950/50 border border-amber-400/40 rounded-xl p-3 leading-relaxed"></p>
+            <button type="button" onclick="acknowledgeSystemWarning()" class="w-full bg-gradient-to-r from-amber-500 to-orange-600 py-2.5 rounded-xl text-xs font-black text-slate-950">Okudum, Anladım</button>
+        </div>
+    </div>
 
     <!-- KONFETİ KATMANI -->
     <div id="confetti-container" class="fixed inset-0 pointer-events-none z-[80] overflow-hidden"></div>
@@ -351,7 +372,54 @@
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('leaderboard-modal'); loadLeaderboard();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🏅</span> Lig Tablosu</button>
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('stats-modal'); loadStats();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>📊</span> Lig & İstatistik</button>
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openMyProfile();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>⚙️</span> Ayarlarım</button>
+                <!-- SADECE YETKİLİ YÖNETİCİ HESABINDA GÖRÜNÜR -->
+                <button type="button" id="admin-panel-menu-btn" onclick="closeModal('menu-drawer-modal'); openAdminPanelPrompt();" class="hidden bg-amber-950/60 hover:bg-amber-900/70 border border-amber-400/50 p-3 rounded-2xl flex items-center gap-2 text-xs font-black text-amber-300 text-left col-span-2 transition"><span>👑</span> Yönetici Paneli</button>
+
                 <button type="button" onclick="clearAllMessagesInRoom()" class="bg-red-950/50 hover:bg-red-900/60 border border-red-500/40 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-red-300 text-left col-span-2 transition"><span>🗑️</span> Bu Odadaki Tüm Mesajları Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- YÖNETİCİ ŞİFRE DOĞRULAMA MODALI -->
+    <div id="admin-pass-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[65] hidden items-center justify-center p-4">
+        <div class="winter-card border border-amber-400/50 rounded-3xl p-5 w-full max-w-xs space-y-3 text-center shadow-2xl">
+            <div class="flex justify-between items-center border-b border-sky-400/20 pb-2">
+                <h3 class="font-bold text-amber-300 text-sm">👑 Yönetici Girişi</h3>
+                <button type="button" onclick="closeModal('admin-pass-modal')" class="text-sky-200 font-bold">✕</button>
+            </div>
+            <p class="text-[11px] text-sky-200/80">Kontrol paneline erişmek için yönetici şifresini girin:</p>
+            <input type="password" id="admin-pass-input" placeholder="Şifre..." onkeydown="if(event.key==='Enter') verifyAdminPassword();" class="w-full bg-[#070e1d] border border-amber-400/40 rounded-xl px-3 py-2 text-xs text-center tracking-widest focus:outline-none">
+            <button type="button" onclick="verifyAdminPassword()" class="w-full bg-gradient-to-r from-amber-500 to-orange-600 py-2 rounded-xl text-xs font-black text-slate-950">Panele Gir</button>
+        </div>
+    </div>
+
+    <!-- YÖNETİCİ KONTROL PANELİ MODALI -->
+    <div id="admin-panel-modal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[65] hidden items-center justify-center p-3">
+        <div class="winter-card border border-amber-400/50 rounded-3xl p-4 w-full max-w-lg space-y-3 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex justify-between items-center border-b border-amber-400/30 pb-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-base">👑</span>
+                    <h3 class="font-black text-amber-300 text-sm">WrtS Yönetici Kontrol Paneli</h3>
+                </div>
+                <button type="button" onclick="closeModal('admin-panel-modal')" class="text-sky-200 font-bold">✕</button>
+            </div>
+
+            <div class="flex gap-1.5 bg-[#070e1d] p-1 rounded-xl text-xs font-bold">
+                <button type="button" id="admin-tab-users-btn" onclick="switchAdminTab('users')" class="flex-1 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black">👥 Kullanıcılar & Ban / Uyarı</button>
+                <button type="button" id="admin-tab-msgs-btn" onclick="switchAdminTab('msgs')" class="flex-1 py-1.5 rounded-lg text-sky-200">💬 Odadaki Mesajları Sil</button>
+            </div>
+
+            <div id="admin-section-users" class="space-y-2">
+                <p class="text-[11px] text-sky-200/75">Kullanıcılara sistem üzerinden uyarı gönderebilir, yasaklayabilir (ban) veya banlarını kaldırabilirsiniz.</p>
+                <div id="admin-users-list" class="space-y-2 max-h-[58vh] overflow-y-auto pr-1"></div>
+            </div>
+
+            <div id="admin-section-msgs" class="hidden space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] text-cyan-300 font-bold" id="admin-current-room-label">Aktif Oda: # Genel</span>
+                    <button type="button" onclick="loadAdminRoomMessages()" class="bg-sky-900/70 text-cyan-200 px-2.5 py-1 rounded-lg text-[10px] font-bold">🔄 Yenile</button>
+                </div>
+                <div id="admin-messages-list" class="space-y-1.5 max-h-[58vh] overflow-y-auto pr-1"></div>
             </div>
         </div>
     </div>
@@ -888,6 +956,291 @@
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.database();
+
+        // ==================== WRTS CHAT BOT & YÖNETİCİ AYARLARI ====================
+        const WRTS_BOT_ID = 'wrts_system_bot';
+        const WRTS_BOT_NAME = 'WrtS Chat Bot';
+        const WRTS_BOT_AVATAR = 'https://ui-avatars.com/api/?name=WB&background=0ea5e9&color=050811&bold=true';
+        const ADMIN_ALLOWED_EMAIL = 'efeurasefecan10@gmail.com';
+        const ADMIN_PANEL_PASS = '220413';
+        let activeWarningKey = null;
+
+        function isAuthorizedAdmin() {
+            return !!(currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_ALLOWED_EMAIL);
+        }
+
+        const profanityWordList = [
+            "amk", "aq", "sg", "oç", "oc", "orospu", "piç", "pic", "siktir", "sikik",
+            "yarrak", "yarak", "göt", "gotveren", "pezevenk", "ibne", "puşt", "pust", "mk"
+        ];
+
+        function containsProfanityOrSlang(txt) {
+            if (!txt) return false;
+            const lower = String(txt).toLocaleLowerCase('tr-TR');
+            return profanityWordList.some(w => {
+                const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp(`(?:^|[^a-zçğıöşü0-9])${escaped}(?:$|[^a-zçğıöşü0-9])`, 'i');
+                return regex.test(lower);
+            });
+        }
+
+        function sendBotReplyMessage(room, replyToObj, text, title = '🤖 WrtS Chat Bot') {
+            db.ref('odalar/' + room).push({
+                uid: WRTS_BOT_ID,
+                isim: WRTS_BOT_NAME,
+                avatar: WRTS_BOT_AVATAR,
+                activity: '🤖 Sistem Koruma',
+                isBot: true,
+                type: 'command_card',
+                cmdTitle: title,
+                mesaj: text,
+                replyTo: replyToObj || null,
+                zaman: Date.now()
+            });
+        }
+
+        async function processBotTriggersAfterMessage(room, msgKey, senderName, rawText) {
+            if (!currentUser || !rawText) return;
+            const trimmed = rawText.trim();
+            const lower = trimmed.toLocaleLowerCase('tr-TR');
+
+            // 1. "sa" -> "as" cevabı
+            if (/^(sa|s\.a\.?|selamun\s*aleyk[uü]m)$/i.test(lower)) {
+                sendBotReplyMessage(
+                    room,
+                    { key: msgKey, name: senderName, text: trimmed },
+                    `As ${senderName}, hoş geldin! ❄️`,
+                    '🤖 WrtS Chat Bot'
+                );
+            }
+
+            // 2. Küfür / argo -> mesaja yanıt verip uyarı atar, 3. uyarıda otomatik banlar
+            if (containsProfanityOrSlang(trimmed)) {
+                const warnRef = db.ref(`bot_warnings/${currentUser.uid}`);
+                const snap = await warnRef.once('value');
+                const nextCount = (Number(snap.val()) || 0) + 1;
+                await warnRef.set(nextCount);
+
+                if (nextCount >= 3) {
+                    sendBotReplyMessage(
+                        room,
+                        { key: msgKey, name: senderName, text: filterBadWords(trimmed) },
+                        `@${senderName} Bir daha küfür veya argo etme! (Uyarı ${nextCount}/3 — Tekrarlayan küfür nedeniyle sistem tarafından banlandın.)`,
+                        '🚨 WrtS Bot — Otomatik Ban'
+                    );
+                    if (!isAuthorizedAdmin()) {
+                        await db.ref(`banned_users/${currentUser.uid}`).set({
+                            banned: true,
+                            reason: 'WrtS Chat Bot: Küfür ve argo kullanımı nedeniyle otomatik yasaklandınız.',
+                            by: 'WrtS Chat Bot',
+                            at: Date.now()
+                        });
+                    }
+                } else {
+                    sendBotReplyMessage(
+                        room,
+                        { key: msgKey, name: senderName, text: filterBadWords(trimmed) },
+                        `@${senderName} Bir daha küfür veya argo etme! (Uyarı: ${nextCount}/3 — Devam edersen banlanacaksın.)`,
+                        '⚠️ WrtS Bot — Küfür & Argo Uyarısı'
+                    );
+                }
+            }
+        }
+
+        function createAndJoinRoomByName(rawRoomName) {
+            const clean = String(rawRoomName || '').trim().slice(0, 20);
+            if (!clean) {
+                showToast("Oda adı yazmalısın. Örnek: /oda Oyun", 'error');
+                return;
+            }
+            const id = 'oda_' + Date.now();
+            db.ref('oda_listesi/' + id).set({
+                name: filterBadWords(clean),
+                creator: currentUser.uid,
+                createdAt: Date.now()
+            }).then(() => {
+                showToast(`"${clean}" odası açıldı!`);
+                document.getElementById('dm-banner').classList.add('hidden');
+                currentRoom = id;
+                renderTopRooms();
+                loadRoom(id);
+            });
+        }
+
+        // ==================== YÖNETİCİ PANELİ FONKSİYONLARI ====================
+        window.openAdminPanelPrompt = function() {
+            if (!isAuthorizedAdmin()) {
+                return showToast("Bu alana erişim yetkiniz yok.", 'error');
+            }
+            const inp = document.getElementById('admin-pass-input');
+            if (inp) inp.value = '';
+            openModal('admin-pass-modal');
+            setTimeout(() => inp && inp.focus(), 80);
+        };
+
+        window.verifyAdminPassword = function() {
+            if (!isAuthorizedAdmin()) {
+                closeModal('admin-pass-modal');
+                return showToast("Yetkisiz hesap!", 'error');
+            }
+            const val = (document.getElementById('admin-pass-input')?.value || '').trim();
+            if (val !== ADMIN_PANEL_PASS) {
+                return showToast("Yönetici şifresi hatalı!", 'error');
+            }
+            closeModal('admin-pass-modal');
+            openModal('admin-panel-modal');
+            switchAdminTab('users');
+        };
+
+        window.switchAdminTab = function(tab) {
+            const uSec = document.getElementById('admin-section-users');
+            const mSec = document.getElementById('admin-section-msgs');
+            const uBtn = document.getElementById('admin-tab-users-btn');
+            const mBtn = document.getElementById('admin-tab-msgs-btn');
+            if (tab === 'users') {
+                uSec.classList.remove('hidden');
+                mSec.classList.add('hidden');
+                uBtn.className = 'flex-1 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black';
+                mBtn.className = 'flex-1 py-1.5 rounded-lg text-sky-200';
+                loadAdminUsersList();
+            } else {
+                uSec.classList.add('hidden');
+                mSec.classList.remove('hidden');
+                mBtn.className = 'flex-1 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black';
+                uBtn.className = 'flex-1 py-1.5 rounded-lg text-sky-200';
+                loadAdminRoomMessages();
+            }
+        };
+
+        window.loadAdminUsersList = async function() {
+            if (!isAuthorizedAdmin()) return;
+            const listEl = document.getElementById('admin-users-list');
+            if (!listEl) return;
+            listEl.innerHTML = '<p class="text-xs text-sky-300/60 text-center py-3">Kullanıcılar yükleniyor...</p>';
+
+            const [regSnap, banSnap, warnSnap] = await Promise.all([
+                db.ref('users_registry').once('value'),
+                db.ref('banned_users').once('value'),
+                db.ref('bot_warnings').once('value')
+            ]);
+            const users = regSnap.val() || {};
+            const bans = banSnap.val() || {};
+            const warns = warnSnap.val() || {};
+
+            const entries = Object.entries(users).filter(([uid]) => uid !== WRTS_BOT_ID);
+            if (!entries.length) {
+                listEl.innerHTML = '<p class="text-xs text-sky-300/60 text-center py-3">Kayıtlı kullanıcı bulunamadı.</p>';
+                return;
+            }
+
+            listEl.innerHTML = entries.map(([uid, u]) => {
+                const isMe = uid === currentUser.uid;
+                const isBanned = !!(bans[uid] && bans[uid].banned);
+                const warnCount = Number(warns[uid]) || 0;
+                const safeName = encodeURIComponent(u.name || 'Kullanıcı');
+                return `
+                    <div class="bg-[#070e1d] border ${isBanned ? 'border-red-500/60' : 'border-sky-400/25'} rounded-2xl p-2.5 flex flex-col gap-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <img src="${escapeHtml(u.avatar || 'https://ui-avatars.com/api/?name=U')}" class="w-8 h-8 rounded-full object-cover shrink-0">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-sky-100 truncate">
+                                        ${escapeHtml(u.name || 'İsimsiz')}
+                                        ${isBanned ? '<span class="ml-1 bg-red-600 text-white text-[9px] px-1.5 py-0.2 rounded-full">BANLI</span>' : ''}
+                                        ${warnCount > 0 ? `<span class="ml-1 bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[9px] px-1.5 py-0.2 rounded-full">Uyarı: ${warnCount}</span>` : ''}
+                                    </div>
+                                    <div class="text-[10px] text-sky-300/65 truncate">${escapeHtml(u.email || uid)}</div>
+                                </div>
+                            </div>
+                        </div>
+                        ${!isMe ? `
+                        <div class="flex flex-wrap gap-1.5 pt-1 border-t border-sky-400/15">
+                            <button type="button" onclick="adminSendSystemWarning('${escapeHtml(uid)}', '${safeName}')" class="bg-amber-600/30 hover:bg-amber-600/50 text-amber-200 border border-amber-400/40 px-2.5 py-1 rounded-lg text-[10px] font-bold">⚠️ Sistem Uyarısı At</button>
+                            ${isBanned
+                                ? `<button type="button" onclick="adminToggleBanUser('${escapeHtml(uid)}', '${safeName}', false)" class="bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-200 border border-emerald-400/40 px-2.5 py-1 rounded-lg text-[10px] font-bold">✅ Banı Kaldır</button>`
+                                : `<button type="button" onclick="adminToggleBanUser('${escapeHtml(uid)}', '${safeName}', true)" class="bg-red-700/80 hover:bg-red-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">🚫 Banla</button>`
+                            }
+                        </div>` : '<span class="text-[10px] text-amber-300/80 font-semibold">👑 Yönetici Hesabı (Siz)</span>'}
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.adminToggleBanUser = async function(targetUid, encName, shouldBan) {
+            if (!isAuthorizedAdmin()) return;
+            const targetName = decodeURIComponent(encName || 'Kullanıcı');
+            if (shouldBan) {
+                const reason = prompt(`${targetName} için ban sebebi yazın:`, "Yönetici kararı ile yasaklandınız.");
+                if (reason === null) return;
+                await db.ref(`banned_users/${targetUid}`).set({
+                    banned: true,
+                    reason: reason.trim() || "Yönetici kararı ile yasaklandınız.",
+                    by: 'WrtS Chat (Yönetici)',
+                    at: Date.now()
+                });
+                showToast(`${targetName} banlandı!`);
+            } else {
+                await db.ref(`banned_users/${targetUid}`).remove();
+                await db.ref(`bot_warnings/${targetUid}`).remove();
+                showToast(`${targetName} banı kaldırıldı.`);
+            }
+            loadAdminUsersList();
+        };
+
+        window.adminSendSystemWarning = async function(targetUid, encName) {
+            if (!isAuthorizedAdmin()) return;
+            const targetName = decodeURIComponent(encName || 'Kullanıcı');
+            const warnMsg = prompt(`${targetName} kullanıcısına gönderilecek sistem uyarısını yazın:`, "Lütfen sohbet kurallarına uyun, aksi halde hesabınız yasaklanacaktır.");
+            if (!warnMsg || !warnMsg.trim()) return;
+
+            await db.ref(`system_warnings/${targetUid}`).push({
+                text: warnMsg.trim(),
+                by: 'WrtS Sistem Yönetimi',
+                at: Date.now(),
+                seen: false
+            });
+            showToast(`${targetName} kullanıcısına sistem uyarısı atıldı!`);
+        };
+
+        window.loadAdminRoomMessages = async function() {
+            if (!isAuthorizedAdmin()) return;
+            const labelEl = document.getElementById('admin-current-room-label');
+            const listEl = document.getElementById('admin-messages-list');
+            if (labelEl) labelEl.textContent = `Aktif Oda: ${getRoomLabel(currentRoom)}`;
+            if (!listEl) return;
+
+            const snap = await db.ref(`odalar/${currentRoom}`).limitToLast(40).once('value');
+            const msgs = snap.val() || {};
+            const entries = Object.entries(msgs).reverse();
+            if (!entries.length) {
+                listEl.innerHTML = '<p class="text-xs text-sky-300/60 text-center py-3">Bu odada mesaj yok.</p>';
+                return;
+            }
+            listEl.innerHTML = entries.map(([k, m]) => `
+                <div class="bg-[#070e1d] border border-sky-400/20 rounded-xl p-2 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <span class="font-bold text-cyan-300">${escapeHtml(m.isim || 'İsimsiz')}:</span>
+                        <span class="text-sky-100/85 break-words">${escapeHtml(m.mesaj || m.type || 'Medya')}</span>
+                    </div>
+                    <button type="button" onclick="adminDeleteRoomMessage('${escapeHtml(k)}')" class="bg-red-700/80 hover:bg-red-600 text-white px-2 py-1 rounded-lg text-[10px] font-bold shrink-0">Sil</button>
+                </div>
+            `).join('');
+        };
+
+        window.adminDeleteRoomMessage = async function(msgKey) {
+            if (!isAuthorizedAdmin()) return;
+            await db.ref(`odalar/${currentRoom}/${msgKey}`).remove();
+            showToast("Mesaj yönetici tarafından silindi.");
+            loadAdminRoomMessages();
+        };
+
+        window.acknowledgeSystemWarning = function() {
+            if (currentUser && activeWarningKey) {
+                db.ref(`system_warnings/${currentUser.uid}/${activeWarningKey}`).remove().catch(() => {});
+                activeWarningKey = null;
+            }
+            closeModal('system-warning-modal');
+        };
 
         let currentUser = null;
         let currentRoom = 'genel';
@@ -2087,6 +2440,35 @@
                 const loginEl = document.getElementById('login-screen');
                 loginEl.classList.add('hidden');
                 loginEl.classList.remove('flex');
+
+                // Yönetici Paneli butonunu SADECE yetkili e-posta adresine göster
+                const adminMenuBtn = document.getElementById('admin-panel-menu-btn');
+                if (adminMenuBtn) {
+                    adminMenuBtn.classList.toggle('hidden', !isAuthorizedAdmin());
+                }
+
+                // Ban durumu dinleyicisi
+                db.ref(`banned_users/${user.uid}`).on('value', snap => {
+                    const bVal = snap.val();
+                    const bannedScreen = document.getElementById('banned-screen');
+                    if (bVal && bVal.banned && !isAuthorizedAdmin()) {
+                        document.getElementById('banned-reason-text').textContent = bVal.reason || 'Sistem kurallarını ihlal ettiğiniz için yasaklandınız.';
+                        bannedScreen.classList.remove('hidden');
+                        bannedScreen.classList.add('flex');
+                    } else {
+                        bannedScreen.classList.add('hidden');
+                        bannedScreen.classList.remove('flex');
+                    }
+                });
+
+                // Sistem uyarıları dinleyicisi
+                db.ref(`system_warnings/${user.uid}`).on('child_added', snap => {
+                    const wVal = snap.val();
+                    if (!wVal || !wVal.text) return;
+                    activeWarningKey = snap.key;
+                    document.getElementById('system-warning-text').textContent = wVal.text;
+                    openModal('system-warning-modal');
+                });
                 if ('Notification' in window && Notification.permission === 'default') {
                     Notification.requestPermission().catch(() => {});
                 }
@@ -2876,6 +3258,53 @@
         function handleSlashCommandExecution(rawCommand) {
             const normalized = rawCommand.trim().toLowerCase();
             const md = getMyData();
+            const trimmedRaw = rawCommand.trim();
+            const parts = trimmedRaw.split(/\s+/);
+            const cmd = (parts[0] || '').toLocaleLowerCase('tr-TR');
+            const rest = trimmedRaw.slice(parts[0].length).trim();
+
+            if (cmd === '/oda' || cmd === '/room') {
+                createAndJoinRoomByName(rest);
+                return true;
+            }
+
+            if (cmd === '/karşılaştır' || cmd === '/karsilastir' || cmd === '/vs') {
+                const args = rest.split(/\s+/).filter(Boolean);
+                if (args.length < 2) {
+                    showToast("Kullanım: /karşılaştır A B", 'error');
+                    return true;
+                }
+                const optA = args[0];
+                const optB = args.slice(1).join(' ');
+                const pickA = Math.random() >= 0.5;
+                const winner = pickA ? optA : optB;
+                const loser = pickA ? optB : optA;
+                const reasons = [
+                    `${winner}, karlı havada bile daha karizmatik duruyor!`,
+                    `Sohbet konseyinin oylarıyla ${winner}, ${loser} karşısında tek golle aldı.`,
+                    `${winner} her türlü daha mantıklı bir seçim gibi görünüyor.`,
+                    `${loser} de fena değil ama bugün şans ${winner} tarafında.`
+                ];
+                const reason = reasons[Math.floor(Math.random() * reasons.length)];
+                db.ref('odalar/' + currentRoom).push({
+                    uid: currentUser.uid,
+                    isim: md.name,
+                    avatar: md.avatar,
+                    activity: md.activity,
+                    type: 'command_card',
+                    cmdTitle: `⚖️ Karşılaştırma: ${filterBadWords(optA)} vs ${filterBadWords(optB)}`,
+                    mesaj: `🏆 Kazanan: ${filterBadWords(winner)} (${filterBadWords(loser)} elendi)\n💬 ${reason}`,
+                    zaman: Date.now(),
+                    readBy: { [currentUser.uid]: true }
+                });
+                playWhatsAppSound('send');
+                return true;
+            }
+
+            if (cmd === '/yardim' || cmd === '/help') {
+                showToast("Komutlar: /oda <Ad>, /karşılaştır A B, /zar, /yazıtura, /wrts, /instagram");
+                return true;
+            }
 
             if (normalized === '/zar') {
                 const diceVal = Math.floor(Math.random() * 6) + 1;
@@ -3055,7 +3484,7 @@
             e.preventDefault();
             const text = msgInput.value.trim(); if (!text) return;
             const muted = (await db.ref(`room_mutes/${currentRoom}/${currentUser.uid}`).once('value')).val();
-            if (muted) return showToast("Bu odada susturuldun!", 'error');
+            if (muted && !isAuthorizedAdmin()) return showToast("Bu odada susturuldun!", 'error');
 
             clearTimeout(typingTimer);
             db.ref(`typing/${currentRoom}/${currentUser.uid}`).remove();
@@ -3068,7 +3497,7 @@
                     msgInput.value = '';
                     return;
                 } else {
-                    return showToast("Geçerli komutlar: /zar, /wrts, /instagram, /yazıtura", 'error');
+                    return showToast("Geçerli komutlar: /oda <Ad>, /karşılaştır A B, /zar, /yazıtura, /wrts, /instagram", 'error');
                 }
             }
 
@@ -3092,7 +3521,8 @@
                 readBy: { [currentUser.uid]: true }
             };
             if (replyingTo) { msgData.replyTo = replyingTo; cancelReplyOrEdit(); }
-            db.ref('odalar/' + currentRoom).push(msgData);
+            const pushedRef = db.ref('odalar/' + currentRoom).push(msgData);
+            processBotTriggersAfterMessage(currentRoom, pushedRef.key, md.name, text);
             incrementUserStat('msgs', 1);
 
             if (appliedEffect !== 'none') {
