@@ -526,6 +526,21 @@
                 <input id="admin-badge-name" maxlength="32" placeholder="Rozet adı" class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs"><button type="button" onclick="adminAssignBadge()" class="w-full bg-sky-700/70 py-2 rounded-xl text-xs font-bold">Rozet Tanımla</button><div id="admin-reward-history" class="space-y-1.5 max-h-[34vh] overflow-y-auto"></div>
             </div>
 
+            <!-- WRTS CHAT BOT YÖNETİMİ -->
+            <div id="admin-section-bot" class="hidden space-y-2">
+                <div class="bg-[#070e1d] border border-cyan-400/30 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between"><span class="text-xs font-black text-cyan-300">🤖 Baş Yardımcı • WrtS Chat Bot</span><span id="bot-status-pill" class="text-[9px] px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-300">Yönetici bağlıyken aktif</span></div>
+                    <p class="text-[10px] text-sky-200/70">Odalar, mesajlar, kayıtlı kullanıcılar, şikayetler, uyarılar ve sistem ayarları taranır. Tarama sonuçları yalnızca yönetici raporlarında tutulur.</p>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button type="button" onclick="wrtsBotAdminScan()" class="bg-cyan-700/70 hover:bg-cyan-600 py-2 rounded-lg text-[11px] font-bold">🔎 Şimdi Tara</button>
+                        <button type="button" onclick="wrtsBotCleanup()" class="bg-amber-700/70 hover:bg-amber-600 py-2 rounded-lg text-[11px] font-bold">🧹 Süresi Dolanları Temizle</button>
+                    </div>
+                    <div id="wrts-bot-report-summary" class="text-[11px] text-sky-100 bg-[#0b162b] rounded-xl p-2">Henüz tarama yapılmadı.</div>
+                </div>
+                <div class="flex items-center justify-between"><span class="text-[11px] font-bold text-cyan-300">📋 Yönetici bot raporları</span><button type="button" onclick="wrtsBotLoadReports()" class="bg-sky-900/70 text-cyan-200 px-2.5 py-1 rounded-lg text-[10px] font-bold">🔄 Yenile</button></div>
+                <div id="wrts-bot-reports" class="space-y-1.5 max-h-[42vh] overflow-y-auto"></div>
+            </div>
+
             <!-- SİSTEM KONTROLLERİ (DÜZELTİLMİŞ ANLIK DURUM VE BUTONLAR) -->
             <div id="admin-section-system" class="hidden space-y-3">
                 <div class="text-[11px] text-cyan-300 font-bold">⚙️ Acil Sistem Kontrolleri (Anında Uygulanır)</div>
@@ -1435,6 +1450,9 @@
         let roomSlowMap = {};
         let extraBadWordsMap = {};
         const lastSentAtByRoom = {};
+        const wrtsRecentSends = [];
+        let wrtsLastBotDailyKey = '';
+        const WRTS_BOT_MUTE_MS = 2 * 60 * 1000;
 
         const ADMIN_TABS = [
             { id: 'users', label: '👥 Kullanıcılar' },
@@ -1448,7 +1466,8 @@
             { id: 'tournaments', label: '🏆 Turnuva' },
             { id: 'rewards', label: '🎁 Ödül' },
             { id: 'system', label: '⚙️ Sistem' },
-            { id: 'security', label: '🛡️ Yetki' }
+            { id: 'security', label: '🛡️ Yetki' },
+            { id: 'bot', label: '🤖 Bot' }
         ];
 
         function adminModalOpen() {
@@ -1505,7 +1524,7 @@
             });
         }
 
-        function canSendNow() {
+        function canSendNow(messageText = '') {
             if (!currentUser) return false;
             if (isAuthorizedAdmin()) return true;
             if (window.wrtsSystemFlags && (window.wrtsSystemFlags.maintenance || window.wrtsSystemFlags.readonly)) {
@@ -1533,14 +1552,67 @@
                     return false;
                 }
             }
-            lastSentAtByRoom[currentRoom] = Date.now();
+            const now = Date.now();
+            // İstemci tarafı ek koruma: 4 saniyede 5 gönderim veya art arda aynı metin.
+            while (wrtsRecentSends.length && now - wrtsRecentSends[0].at > 4000) wrtsRecentSends.shift();
+            const normalized = String(messageText || '').trim().toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ');
+            const previous = wrtsRecentSends[wrtsRecentSends.length - 1];
+            const duplicate = !!(normalized && previous && previous.text && previous.text === normalized);
+            if (wrtsRecentSends.length >= 4 || duplicate) {
+                const reason = duplicate ? 'Aynı mesajı art arda gönderme' : '4 saniyede 5 mesaj gönderme (flood)';
+                db.ref(`user_mutes/${currentUser.uid}`).set({ until: now + WRTS_BOT_MUTE_MS, reason: `WrtS Chat Bot: ${reason}`, by: WRTS_BOT_NAME, at: now }).catch(() => {});
+                myMuteInfo = { until: now + WRTS_BOT_MUTE_MS, reason };
+                db.ref('bot_moderation_logs').push({ uid: currentUser.uid, name: getMyData().name, room: currentRoom, reason, at: now }).catch(() => {});
+                showToast('🤖 Bot seni 2 dakika susturdu: ' + reason, 'error');
+                return false;
+            }
+            wrtsRecentSends.push({ at: now, text: normalized });
+            lastSentAtByRoom[currentRoom] = now;
             return true;
+        }
+
+        const wrtsBotObservedSends = {};
+        const wrtsBotWatchedRooms = new Set();
+        function wrtsBotHasBlockedLink(text) {
+            const links = String(text || '').match(/(?:https?:\/\/|www\.)[^\s]+/gi) || [];
+            return links.some(link => {
+                const host = link.replace(/^https?:\/\//i, '').replace(/^www\./i, '').split(/[/?#]/)[0].toLowerCase();
+                return !(host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtu.be');
+            });
+        }
+        function wrtsBotWatchRoom(roomId) {
+            if (!isAuthorizedAdmin() || !roomId || wrtsBotWatchedRooms.has(roomId)) return;
+            wrtsBotWatchedRooms.add(roomId);
+            const attachedAt = Date.now();
+            db.ref(`odalar/${roomId}`).limitToLast(100).on('child_added', snap => {
+                const m = snap.val();
+                if (!m || !m.uid || m.uid === WRTS_BOT_ID || m.uid === currentUser.uid || m.type !== 'text' || Number(m.zaman || 0) < attachedAt) return;
+                const uid = m.uid, now = Number(m.zaman) || Date.now();
+                const state = wrtsBotObservedSends[uid] || (wrtsBotObservedSends[uid] = []);
+                while (state.length && now - state[0].at > 4000) state.shift();
+                const normalized = String(m.mesaj || '').trim().toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ');
+                const duplicate = !!(normalized && state.length && state[state.length - 1].text === normalized);
+                state.push({ at: now, text: normalized });
+                const blockedLink = wrtsBotHasBlockedLink(m.mesaj || '');
+                if (state.length >= 5 || duplicate || blockedLink) {
+                    const reason = blockedLink ? 'İzinsiz bağlantı paylaşımı' : duplicate ? 'Tekrarlanan mesaj' : '4 saniyede 5 mesaj (flood)';
+                    const until = Date.now() + WRTS_BOT_MUTE_MS;
+                    db.ref(`user_mutes/${uid}`).set({ until, reason: `WrtS Chat Bot: ${reason}`, by: WRTS_BOT_NAME, at: Date.now() }).catch(() => {});
+                    db.ref('bot_moderation_logs').push({ uid, name: m.isim || 'Kullanıcı', room: roomId, reason, at: Date.now() }).catch(() => {});
+                    if (blockedLink) db.ref(`odalar/${roomId}/${snap.key}`).remove().catch(() => {});
+                    sendBotReplyMessage(roomId, { key: snap.key, name: m.isim || 'Kullanıcı', text: String(m.mesaj || '').slice(0, 100) }, `@${m.isim || 'Kullanıcı'} ${reason} nedeniyle 2 dakika susturuldu.${blockedLink ? ' İzin verilmeyen bağlantı kaldırıldı.' : ''}`, '🛡️ WrtS Bot • Otomatik Moderasyon');
+                    state.length = 0;
+                }
+            });
         }
 
         function startAdminWatchers() {
             if (adminWatchersStarted || !isAuthorizedAdmin()) return;
             adminWatchersStarted = true;
             const startedAt = Date.now();
+            ['genel', 'sohbet', 'oyun'].forEach(wrtsBotWatchRoom);
+            db.ref('oda_listesi').on('child_added', snap => wrtsBotWatchRoom(snap.key));
+            db.ref('oda_listesi').on('value', snap => Object.keys(snap.val() || {}).forEach(wrtsBotWatchRoom));
             db.ref('reports').limitToLast(100).on('value', snap => {
                 adminOpenReportCount = Object.values(snap.val() || {}).filter(r => r && r.status !== 'closed').length;
                 if (adminModalOpen()) renderAdminTabs();
@@ -1659,6 +1731,100 @@
         window.adminUnfreezeUser=async function(uid,encName){if(!isAuthorizedAdmin())return;await db.ref(`user_frozen/${uid}`).remove();adminLog('unfreeze',uid,decodeURIComponent(encName||''),'Hesap dondurması kaldırıldı');showToast('Hesap dondurması kaldırıldı.');};
         window.adminUserNote=async function(uid,encName){if(!isAuthorizedAdmin())return;const note=prompt('Yönetici notu:');if(!note||!note.trim())return;await db.ref(`admin_user_notes/${uid}`).push({text:note.trim().slice(0,500),by:currentUser.uid,at:Date.now()});adminLog('user_note',uid,decodeURIComponent(encName||''),note.slice(0,100));showToast('Not kaydedildi.');};
 
+        // ==================== WRTS CHAT BOT: YÖNETİCİ RAPORLARI ====================
+        function wrtsBotReportLine(label, value) { return `<div class="flex justify-between gap-2"><span>${escapeHtml(label)}</span><b class="text-cyan-200">${escapeHtml(String(value))}</b></div>`; }
+
+        window.wrtsBotLoadReports = async function() {
+            if (!isAuthorizedAdmin()) return;
+            const el = document.getElementById('wrts-bot-reports'); if (!el) return;
+            try {
+                const snap = await db.ref('bot_admin_reports').limitToLast(30).once('value');
+                const rows = Object.entries(snap.val() || {}).reverse();
+                el.innerHTML = rows.length ? rows.map(([id, r]) => `<div class="bg-[#070e1d] border border-cyan-400/20 rounded-xl p-2"><div class="flex justify-between gap-2 text-[10px] text-cyan-300"><b>${escapeHtml(r.title || 'Bot raporu')}</b><span>${r.at ? new Date(r.at).toLocaleString('tr-TR') : ''}</span></div><div class="text-[11px] text-sky-100 mt-1 whitespace-pre-wrap">${escapeHtml(r.summary || '')}</div></div>`).join('') : '<p class="text-[11px] text-sky-300/60 text-center">Henüz bot raporu yok.</p>';
+            } catch (e) { el.textContent = 'Raporlar okunamadı. Firebase izinlerini kontrol et.'; }
+        };
+
+        window.wrtsBotAdminScan = async function(fromCommand = false) {
+            if (!isAuthorizedAdmin()) return;
+            const summaryEl = document.getElementById('wrts-bot-report-summary');
+            if (summaryEl) summaryEl.textContent = 'Tarama yapılıyor...';
+            try {
+                const [usersSnap, reportsSnap, warningsSnap, mutesSnap, bansSnap, roomsSnap, flagsSnap, logsSnap, systemWarningsSnap, blockedLinksSnap] = await Promise.all([
+                    db.ref('users_registry').once('value'), db.ref('reports').limitToLast(100).once('value'),
+                    db.ref('bot_warnings').once('value'), db.ref('user_mutes').once('value'),
+                    db.ref('banned_users').once('value'), db.ref('oda_listesi').once('value'),
+                    db.ref('system_controls').once('value'), db.ref('bot_moderation_logs').limitToLast(100).once('value'),
+                    db.ref('system_warnings').once('value'), db.ref('bot_blocked_links').limitToLast(100).once('value')
+                ]);
+                const users = usersSnap.val() || {}, reports = reportsSnap.val() || {}, warnings = warningsSnap.val() || {}, mutes = mutesSnap.val() || {}, bans = bansSnap.val() || {}, rooms = roomsSnap.val() || {}, flags = flagsSnap.val() || {}, modLogs = logsSnap.val() || {}, systemWarnings = systemWarningsSnap.val() || {}, blockedLinks = blockedLinksSnap.val() || {};
+                const roomIds = ['genel', 'sohbet', 'oyun', ...Object.keys(rooms)];
+                const roomMessageSnaps = await Promise.all(roomIds.map(id => db.ref(`odalar/${id}`).limitToLast(200).once('value').catch(() => null)));
+                const recentMessages = roomMessageSnaps.reduce((n, snap) => n + (snap ? Object.keys(snap.val() || {}).length : 0), 0);
+                const recentTextMessages = roomMessageSnaps.reduce((n, snap) => n + Object.values(snap ? (snap.val() || {}) : {}).filter(m => m && m.type === 'text').length, 0);
+                const systemWarningCount = Object.values(systemWarnings).reduce((n, perUser) => n + Object.keys(perUser || {}).length, 0);
+                const openReports = Object.values(reports).filter(r => r && r.status !== 'closed').length;
+                const activeMutes = Object.values(mutes).filter(isMuteActive).length;
+                const activeBans = Object.values(bans).filter(isBanActive).length;
+                const flaggedUsers = Object.entries(warnings).filter(([uid, n]) => Number(n) > 0).length;
+                const recentModeration = Object.values(modLogs).filter(x => x && Date.now() - (x.at || 0) < 86400000).length;
+                const summary = `Kayıtlı kullanıcı: ${Object.keys(users).length}\nÖzel odalar: ${Object.keys(rooms).length}\nSon 200 mesaj/oda taramasında bulunan mesaj: ${recentMessages} (metin: ${recentTextMessages})\nAçık şikayet: ${openReports}\nAktif susturma: ${activeMutes}\nAktif ban: ${activeBans}\nBot uyarısı olan kullanıcı: ${flaggedUsers}\nYönetici sistem uyarısı: ${systemWarningCount}\nEngellenen bağlantı kaydı: ${Object.keys(blockedLinks).length}\nSon 24 saatte bot moderasyonu: ${recentModeration}\nBakım: ${flags.maintenance ? 'Açık' : 'Kapalı'} • Sohbet kilidi: ${flags.readonly ? 'Açık' : 'Kapalı'} • Oyun kilidi: ${flags.gamesDisabled ? 'Açık' : 'Kapalı'}`;
+                if (summaryEl) summaryEl.textContent = summary;
+                await db.ref('bot_admin_reports').push({ title: 'Sistem taraması', summary, at: Date.now(), counts: { users: Object.keys(users).length, rooms: Object.keys(rooms).length, recentMessages, recentTextMessages, openReports, activeMutes, activeBans, flaggedUsers, systemWarningCount, blockedLinks: Object.keys(blockedLinks).length, recentModeration } });
+                if (fromCommand) sendBotReplyMessage(currentRoom, null, 'Yönetici taraması tamamlandı. Ayrıntılar Yönetici Paneli → Bot sekmesinde.', '🤖 WrtS Bot • Tarama Raporu');
+                await wrtsBotLoadReports();
+                return summary;
+            } catch (e) {
+                if (summaryEl) summaryEl.textContent = 'Tarama başarısız: Firebase erişim izni veya bağlantı sorunu.';
+                console.error('WrtS bot scan error', e);
+            }
+        };
+
+        window.wrtsBotCleanup = async function(fromCommand = false) {
+            if (!isAuthorizedAdmin()) return;
+            const now = Date.now(); let expiredMutes = 0, expiredBans = 0, oldRooms = 0;
+            try {
+                const [mutesSnap, bansSnap, roomsSnap] = await Promise.all([db.ref('user_mutes').once('value'), db.ref('banned_users').once('value'), db.ref('oda_listesi').once('value')]);
+                const updates = {};
+                Object.entries(mutesSnap.val() || {}).forEach(([uid, m]) => { if (m && m.until && m.until <= now) { updates[`user_mutes/${uid}`] = null; expiredMutes++; } });
+                Object.entries(bansSnap.val() || {}).forEach(([uid, b]) => { if (b && b.banned && b.until && b.until <= now) { updates[`banned_users/${uid}`] = null; expiredBans++; } });
+                const rooms = roomsSnap.val() || {};
+                for (const [id, room] of Object.entries(rooms)) {
+                    if (!id.startsWith('oda_') || !room || !room.createdAt || now - room.createdAt < 30 * 86400000) continue;
+                    const lastSnap = await db.ref(`odalar/${id}`).limitToLast(1).once('value');
+                    const last = Object.values(lastSnap.val() || {})[0];
+                    const lastAt = last && Number(last.zaman) ? Number(last.zaman) : Number(room.createdAt);
+                    if (now - lastAt >= 30 * 86400000) { updates[`oda_listesi/${id}`] = null; updates[`odalar/${id}`] = null; oldRooms++; }
+                }
+                if (Object.keys(updates).length) await db.ref().update(updates);
+                const msg = `Temizlik tamamlandı: ${expiredMutes} süresi dolmuş susturma, ${expiredBans} süresi dolmuş ban, ${oldRooms} en az 30 gündür kullanılmayan özel oda temizlendi.`;
+                await db.ref('bot_admin_reports').push({ title: 'Otomatik temizlik', summary: msg, at: now });
+                const el = document.getElementById('wrts-bot-report-summary'); if (el) el.textContent = msg;
+                if (fromCommand) sendBotReplyMessage(currentRoom, null, msg, '🧹 WrtS Bot • Temizlik');
+                await wrtsBotLoadReports();
+            } catch (e) {
+                const el = document.getElementById('wrts-bot-report-summary'); if (el) el.textContent = 'Temizlik başarısız. Firebase izinlerini kontrol et.';
+                console.error('WrtS bot cleanup error', e);
+            }
+        };
+
+        function wrtsBotScheduleDailyBriefing() {
+            if (!isAuthorizedAdmin()) return;
+            const run = async () => {
+                if (!isAuthorizedAdmin()) return;
+                const dayKey = new Date().toLocaleDateString('en-CA');
+                const saved = localStorage.getItem('wrts_bot_daily_briefing');
+                if (saved === dayKey) return;
+                const summary = await wrtsBotAdminScan(false);
+                if (summary) {
+                    await db.ref('bot_admin_reports').push({ title: 'Günlük yönetici brifingi', summary, at: Date.now() });
+                    await wrtsBotCleanup(false);
+                    localStorage.setItem('wrts_bot_daily_briefing', dayKey);
+                    wrtsBotLoadReports();
+                }
+            };
+            setTimeout(run, 5000);
+        }
+
         // ==================== YÖNETİCİ PANELİ: SEKMELER ====================
         function renderAdminTabs() {
             const box = document.getElementById('admin-tabs');
@@ -1692,7 +1858,8 @@
                 tournaments: loadAdminTournaments,
                 rewards: loadAdminRewards,
                 system: loadAdminSystemState,
-                security: loadAdminSecurity
+                security: loadAdminSecurity,
+                bot: wrtsBotLoadReports
             };
             if (loaders[adminActiveTab]) loaders[adminActiveTab]();
         };
@@ -4984,6 +5151,7 @@
                     if (adminModalOpen() && adminActiveTab === 'words') renderAdminWords();
                 });
                 startAdminWatchers();
+                wrtsBotScheduleDailyBriefing();
 
                 db.ref(`system_warnings/${user.uid}`).limitToLast(1).on('child_added', snap => {
                     const w = snap.val();
@@ -5783,7 +5951,8 @@
             { cmd: '/yazi', desc: 'Yazı Tura' },
             { cmd: '/kartopu', desc: 'Kartopu Fırlat' },
             { cmd: '/8ball', desc: 'Sihirli Küre' },
-            { cmd: '/saril', desc: 'Sıcak Sarılma' }
+            { cmd: '/saril', desc: 'Sıcak Sarılma' },
+            { cmd: '/bot', desc: 'Yönetici bot komutları (yalnızca yönetici)' }
         ];
 
         function hideSlashAndMentionBars() {
@@ -5856,6 +6025,25 @@
             let title = '';
             let body = '';
 
+            if (cmd === '/bot') {
+                if (!isAuthorizedAdmin()) { showToast('Bu bot komutu yalnızca yöneticiye açıktır.', 'error'); return true; }
+                const sub = (parts[1] || '').toLocaleLowerCase('tr-TR');
+                const rest = parts.slice(2).join(' ');
+                if (sub === 'tara') { wrtsBotAdminScan(true); }
+                else if (sub === 'temizle') { wrtsBotCleanup(true); }
+                else if (sub === 'duyuru') {
+                    if (!rest.trim()) showToast('Kullanım: /bot duyuru mesajınız', 'error');
+                    else { db.ref('global_announcement').set({ text: rest.trim().slice(0, 300), at: Date.now(), by: WRTS_BOT_NAME }); sendBotReplyMessage(currentRoom, null, '📢 Yönetici duyurusu yayınlandı.', '🤖 WrtS Bot • Duyuru'); }
+                } else if (sub === 'sustur') {
+                    const targetToken = parts[2] || ''; const mins = Math.max(1, Math.min(1440, Number(parts[3]) || 10));
+                    const targetName = targetToken.replace(/^@/, '').toLocaleLowerCase('tr-TR');
+                    const match = Object.entries(registryUsersData).find(([uid, u]) => uid !== currentUser.uid && String(u.name || '').toLocaleLowerCase('tr-TR') === targetName);
+                    if (!match) showToast('Kullanıcı bulunamadı. Örnek: /bot sustur @Kullanıcı 10', 'error');
+                    else { const [uid, u] = match; db.ref(`user_mutes/${uid}`).set({ until: Date.now() + mins * 60000, reason: 'WrtS Chat Bot tarafından yönetici komutuyla susturuldu.', by: WRTS_BOT_NAME, at: Date.now() }); db.ref('bot_moderation_logs').push({ uid, name: u.name, reason: `Yönetici komutuyla ${mins} dakika susturma`, at: Date.now() }); sendBotReplyMessage(currentRoom, null, `@${u.name} ${mins} dakika susturuldu.`, '🤖 WrtS Bot • Moderasyon'); }
+                } else showToast('Komutlar: /bot tara • /bot sustur @kullanıcı 10 • /bot temizle • /bot duyuru mesaj', 'error');
+                return true;
+            }
+
             if (cmd === '/oda' || cmd === '/room') {
                 createAndJoinRoomByName(arg);
                 return true;
@@ -5910,7 +6098,7 @@
             const inp = document.getElementById('msg-input');
             const rawText = inp.value.trim();
             if (!rawText || !currentUser) return;
-            if (!canSendNow()) return;
+            if (!canSendNow(rawText)) return;
 
             const md = getMyData();
             hideSlashAndMentionBars();
@@ -5923,6 +6111,14 @@
             if (tryHandleSlashCommand(rawText, md)) {
                 inp.value = '';
                 if (typingRoomRef) typingRoomRef.child(currentUser.uid).remove();
+                return;
+            }
+
+            const linkMatches = rawText.match(/(?:https?:\/\/|www\.)[^\s]+/gi) || [];
+            const hasDisallowedLink = linkMatches.some(link => !/(^|\.)((youtube\.com)|(youtu\.be))($|[/:?])/i.test(link.replace(/^https?:\/\//i, '').replace(/^www\./i, '')));
+            if (hasDisallowedLink && !isAuthorizedAdmin()) {
+                db.ref('bot_blocked_links').push({ uid: currentUser.uid, name: md.name, room: currentRoom, text: rawText.slice(0, 300), at: Date.now() }).catch(() => {});
+                showToast('🤖 İzinsiz bağlantı engellendi. YouTube bağlantılarına izin verilir.', 'error');
                 return;
             }
 
