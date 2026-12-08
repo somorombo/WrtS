@@ -897,6 +897,37 @@
                 <p id="guess-hint" class="text-xs text-sky-200/80 min-h-[1rem]"></p>
                 <button type="button" onclick="resetGuessGame()" class="w-full bg-sky-950 hover:bg-sky-800/60 py-2 rounded-xl text-xs font-bold text-sky-200 transition">Yeni Sayı Üret</button>
             </div>
+            <!-- YENİ EK MODÜLLER: Turnuva, Gartic Phone ve WrtS Coin -->
+            <div class="border-t border-sky-400/20 pt-2 space-y-2 text-left">
+                <div class="flex gap-1">
+                    <button type="button" onclick="showExtraGamePanel('tournaments')" class="flex-1 bg-sky-950/80 border border-sky-400/30 rounded-lg py-1.5 text-[10px] font-bold text-cyan-200">🏆 Turnuvalar</button>
+                    <button type="button" onclick="showExtraGamePanel('gartic')" class="flex-1 bg-sky-950/80 border border-sky-400/30 rounded-lg py-1.5 text-[10px] font-bold text-cyan-200">🎨 Gartic Phone</button>
+                    <button type="button" onclick="showExtraGamePanel('rewards')" class="flex-1 bg-sky-950/80 border border-sky-400/30 rounded-lg py-1.5 text-[10px] font-bold text-cyan-200">🎁 Ödüller</button>
+                </div>
+                <section id="extra-panel-tournaments" class="hidden space-y-2">
+                    <div class="text-xs font-black text-cyan-300">🏆 WrtS Turnuvaları</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <input id="tournament-name" maxlength="40" placeholder="Turnuva adı" class="min-w-0 bg-[#070e1d] border border-sky-400/30 rounded-lg p-2 text-xs">
+                        <select id="tournament-game" class="bg-[#070e1d] border border-sky-400/30 rounded-lg p-2 text-xs"><option value="XOX">XOX</option><option value="Satranç">Satranç</option><option value="Amiral Battı">Amiral Battı</option><option value="Serbest">Serbest</option></select>
+                    </div>
+                    <button type="button" onclick="createWrtsTournament()" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 rounded-lg py-2 text-xs font-bold">+ Turnuva Oluştur</button>
+                    <div id="tournament-list" class="space-y-1.5 max-h-44 overflow-y-auto text-xs">Turnuvalar yükleniyor...</div>
+                </section>
+                <section id="extra-panel-gartic" class="hidden space-y-2">
+                    <div class="text-xs font-black text-cyan-300">🎨 Gartic Phone — çiz ve tahmin et</div>
+                    <div class="flex gap-1.5"><input id="gartic-room-code" maxlength="16" placeholder="Oda kodu" class="flex-1 min-w-0 bg-[#070e1d] border border-sky-400/30 rounded-lg p-2 text-xs"><button type="button" onclick="joinGarticRoom()" class="bg-sky-600 px-3 rounded-lg text-xs font-bold">Katıl</button><button type="button" onclick="createGarticRoom()" class="bg-indigo-600 px-3 rounded-lg text-xs font-bold">Kur</button></div>
+                    <div id="gartic-room-status" class="text-[10px] text-sky-200">Bir oda kodu gir veya yeni oda kur.</div>
+                    <canvas id="gartic-canvas" width="640" height="360" class="w-full bg-white rounded-xl border border-sky-400/40 touch-none" style="max-height:220px"></canvas>
+                    <div class="flex gap-1.5"><button type="button" onclick="clearGarticCanvas()" class="bg-red-900/60 border border-red-500/30 rounded-lg px-3 py-1.5 text-[10px]">Temizle</button><input id="gartic-guess" maxlength="100" placeholder="Tahminini yaz..." class="flex-1 min-w-0 bg-[#070e1d] border border-sky-400/30 rounded-lg px-2 text-xs"><button type="button" onclick="sendGarticGuess()" class="bg-sky-600 rounded-lg px-3 text-[10px] font-bold">Gönder</button></div>
+                    <div id="gartic-players" class="text-[10px] text-sky-200"></div><div id="gartic-guesses" class="bg-[#070e1d] rounded-lg p-2 max-h-24 overflow-y-auto text-[10px] text-sky-100">Oyun sohbeti</div>
+                </section>
+                <section id="extra-panel-rewards" class="hidden space-y-2">
+                    <div class="text-xs font-black text-cyan-300">🎁 WrtS Coin Ödülleri</div>
+                    <div class="bg-[#070e1d] border border-amber-400/30 rounded-xl p-3 text-center"><div class="text-[10px] text-amber-200">Coin bakiyen</div><div id="wrts-coin-balance" class="text-2xl font-black text-amber-300">0 🪙</div></div>
+                    <div class="text-[10px] text-sky-200">Coinler turnuva katılımı ve oyun başarılarıyla kazanılır. LP lig puanların bundan ayrı tutulur.</div>
+                    <div id="wrts-reward-history" class="text-[10px] text-sky-200 max-h-28 overflow-y-auto"></div>
+                </section>
+            </div>
         </div>
     </div>
 
@@ -1020,6 +1051,12 @@
             <div class="flex gap-2 pt-1">
                 <button type="button" id="save-profile" class="flex-1 bg-gradient-to-r from-sky-500 to-blue-600 py-2.5 rounded-xl text-xs font-bold text-white">Kaydet</button>
                 <button type="button" id="modal-logout" class="bg-amber-600/20 text-amber-400 px-3 py-2.5 rounded-xl text-xs font-bold">Çıkış</button>
+            </div>
+            <hr class="border-sky-400/20 my-2">
+            <div class="space-y-1.5">
+                <div class="text-[11px] font-bold text-cyan-300">🚫 Engelleme Yönetimi</div>
+                <div class="flex gap-1.5"><input id="block-user-uid" placeholder="Engellenecek kullanıcı UID" class="flex-1 min-w-0 bg-[#070e1d] border border-red-400/30 rounded-lg px-2 py-1.5 text-[10px]"><button type="button" onclick="blockWrtsUserFromInput()" class="bg-red-700/70 text-white rounded-lg px-2 py-1.5 text-[10px] font-bold">Engelle</button></div>
+                <div id="blocked-users-list" class="text-[10px] text-sky-200">Engellenen kullanıcılar yükleniyor...</div>
             </div>
             <hr class="border-sky-400/20 my-2">
             <button type="button" onclick="openDeleteAccountModal()" class="w-full bg-red-600/20 hover:bg-red-600/40 text-red-400 py-2.5 rounded-xl text-xs font-bold transition">⚠️ 2 Adımlı Hesap Silme</button>
@@ -4089,6 +4126,7 @@ window.acknowledgeSystemWarning = function() {
             roomRef.once('value', () => { isInitialLoad = false; });
             roomRef.on('child_added', snap => {
                 const d = snap.val() || {};
+                if (d.uid && wrtsBlockedCache && wrtsBlockedCache[d.uid]) return;
                 const wasNearBottom = isNearBottom(messagesDiv);
                 const isOther = !!(currentUser && d.uid && d.uid !== currentUser.uid);
 
@@ -6347,6 +6385,7 @@ window.acknowledgeSystemWarning = function() {
                 bsOver = true;
                 document.getElementById('bs-status').textContent = "🏆 Tebrikler! Tüm gemileri batırdın! (+50 LP)";
                 awardLeagueLP(50, 'Amiral Battı Galibiyeti');
+                changeWrtsCoins(20, 'Amiral Battı galibiyeti');
             } else if (bsTries <= 0) {
                 bsOver = true;
                 document.getElementById('bs-status').textContent = "💀 Hakkın bitti! Kaybettin.";
@@ -6375,10 +6414,143 @@ window.acknowledgeSystemWarning = function() {
                 document.getElementById('guess-status').textContent = `🎉 Tebrikler! ${guessTries}. denemede buldun! (+25 LP)`;
                 document.getElementById('guess-hint').textContent = `Doğru sayı: ${secretNumber}`;
                 awardLeagueLP(25, 'Sayı Tahmin Galibiyeti');
+                changeWrtsCoins(10, 'Sayı tahmin galibiyeti');
             } else {
                 document.getElementById('guess-hint').textContent = val < secretNumber ? "⬆️ Daha YÜKSEK bir sayı dene!" : "⬇️ Daha DÜŞÜK bir sayı dene!";
             }
         };
+
+        // ==================== WRTS EK ÖZELLİKLERİ ====================
+        let wrtsBlockedCache = {};
+        let wrtsGarticCode = null, wrtsGarticDrawing = false, wrtsGarticLastPoint = null;
+        let wrtsGarticStrokeRef = null, wrtsGarticGuessRef = null, wrtsGarticRoomRef = null;
+
+        window.showExtraGamePanel = function(which) {
+            ['tournaments','gartic','rewards'].forEach(k => document.getElementById('extra-panel-'+k)?.classList.toggle('hidden', k !== which));
+            if (which === 'tournaments') loadWrtsTournaments();
+            if (which === 'rewards') loadWrtsRewards();
+            if (which === 'gartic') initGarticCanvas();
+        };
+
+        // WrtS Coin: LP sisteminden ayrı, Firebase transaction ile güvenli bakiye güncellemesi.
+        function changeWrtsCoins(delta, reason) {
+            if (!currentUser || !Number.isFinite(delta) || delta === 0) return Promise.resolve();
+            const ref = db.ref(`wrts_coins/${currentUser.uid}`);
+            return ref.transaction(v => {
+                const cur = (v && typeof v.balance === 'number') ? v.balance : 0;
+                const next = Math.max(0, cur + Math.trunc(delta));
+                return { balance: next, updatedAt: Date.now() };
+            }).then(result => {
+                if (result.committed && delta > 0) db.ref(`wrts_coin_history/${currentUser.uid}`).push({ amount: Math.trunc(delta), reason: String(reason || 'Ödül').slice(0,80), at: Date.now() });
+                return result;
+            });
+        }
+        window.loadWrtsRewards = function() {
+            if (!currentUser) return;
+            db.ref(`wrts_coins/${currentUser.uid}/balance`).on('value', s => { const el=document.getElementById('wrts-coin-balance'); if(el) el.textContent=`${Number(s.val()||0)} 🪙`; });
+            db.ref(`wrts_coin_history/${currentUser.uid}`).limitToLast(8).on('value', s => {
+                const el=document.getElementById('wrts-reward-history'); if(!el)return;
+                const rows=[]; s.forEach(c=>rows.unshift(c.val()));
+                el.innerHTML=rows.length?rows.map(r=>`<div class="border-b border-sky-400/10 py-1">+${Number(r.amount)||0} 🪙 — ${escapeHtml(r.reason||'Ödül')}</div>`).join(''):'Henüz ödül kazanmadın.';
+            });
+        };
+
+        // Turnuvalar: gerçek zamanlı liste, kayıt/ayrılma ve ev sahibi sonuçlandırması.
+        window.createWrtsTournament = async function() {
+            if(!currentUser) return showToast('Önce giriş yapmalısın.','error');
+            const name=(document.getElementById('tournament-name')?.value||'').trim();
+            const game=document.getElementById('tournament-game')?.value||'Serbest';
+            if(name.length<3) return showToast('Turnuva adı en az 3 karakter olmalı.','error');
+            const md=getMyData();
+            const ref=db.ref('wrts_tournaments').push();
+            await ref.set({name,game,hostUid:currentUser.uid,hostName:md.name,players:{[currentUser.uid]:{name:md.name,joinedAt:Date.now()}},status:'open',createdAt:Date.now(),maxPlayers:16});
+            document.getElementById('tournament-name').value='';
+            showToast('Turnuva oluşturuldu!'); loadWrtsTournaments();
+        };
+        window.loadWrtsTournaments = function() {
+            if(!currentUser)return;
+            db.ref('wrts_tournaments').orderByChild('createdAt').limitToLast(30).on('value', snap=>{
+                const el=document.getElementById('tournament-list'); if(!el)return;
+                const rows=[]; snap.forEach(c=>rows.unshift({id:c.key,...(c.val()||{})}));
+                el.innerHTML=rows.length?rows.map(t=>{
+                    const players=t.players||{}, joined=!!players[currentUser.uid], count=Object.keys(players).length;
+                    const safeId=escapeHtml(t.id);
+                    const action=t.status==='open'?(joined?'Katıldın':'Katıl'):'Tamamlandı';
+                    return `<div class="bg-[#070e1d] border border-sky-400/20 rounded-lg p-2 space-y-1"><div class="flex justify-between gap-2"><b class="text-cyan-200">${escapeHtml(t.name||'Turnuva')}</b><span class="text-[9px] text-amber-300">${escapeHtml(t.game||'Serbest')}</span></div><div class="text-[9px] text-sky-300/70">Düzenleyen: ${escapeHtml(t.hostName||'Kullanıcı')} · ${count}/${t.maxPlayers||16} oyuncu · ${t.status==='open'?'Kayıt açık':'Sonuçlandı'}</div><div class="flex gap-1"><button type="button" ${t.status!=='open'?'disabled':''} onclick="toggleWrtsTournamentJoin('${safeId}',${joined?'false':'true'})" class="flex-1 ${joined?'bg-emerald-900/60':'bg-sky-700/70'} rounded-md py-1 text-[10px] font-bold">${joined?'Ayrıl':'Katıl'}</button>${t.hostUid===currentUser.uid&&t.status==='open'?`<button type="button" onclick="finishWrtsTournament('${safeId}')" class="bg-amber-700/70 rounded-md px-2 py-1 text-[10px] font-bold">Bitir</button>`:''}</div></div>`;
+                }).join(''):'Henüz turnuva yok. İlk turnuvayı sen oluştur!';
+            });
+        };
+        window.toggleWrtsTournamentJoin = async function(id, join) {
+            if(!currentUser)return;
+            const ref=db.ref(`wrts_tournaments/${id}`), snap=await ref.once('value'), t=snap.val();
+            if(!t||t.status!=='open')return showToast('Bu turnuva artık açık değil.','error');
+            const players=t.players||{};
+            if(join){ if(Object.keys(players).length >= (t.maxPlayers||16))return showToast('Turnuva dolu.','error'); const md=getMyData(); await ref.child(`players/${currentUser.uid}`).set({name:md.name,joinedAt:Date.now()}); }
+            else await ref.child(`players/${currentUser.uid}`).remove();
+            loadWrtsTournaments();
+        };
+        window.finishWrtsTournament = async function(id) {
+            const ref=db.ref(`wrts_tournaments/${id}`), snap=await ref.once('value'), t=snap.val();
+            if(!t||t.hostUid!==currentUser?.uid||t.status!=='open')return;
+            const ids=Object.keys(t.players||{}); if(ids.length<2)return showToast('Sonuçlandırmak için en az 2 oyuncu gerekli.','error');
+            const winner=prompt('Kazanan oyuncunun UID değerini gir:'); if(!winner||!t.players[winner])return showToast('Geçerli bir katılımcı UID girilmedi.','error');
+            await ref.update({status:'finished',winnerUid:winner,winnerName:t.players[winner].name||'Kazanan',finishedAt:Date.now()});
+            await db.ref(`wrts_coins/${winner}`).transaction(v=>({balance:Math.max(0,Number(v?.balance)||0)+100,updatedAt:Date.now()}));
+            await db.ref(`wrts_coin_history/${winner}`).push({amount:100,reason:`${t.name} turnuva birinciliği`,at:Date.now()});
+            showToast('Turnuva sonuçlandı. Kazanana 100 coin verildi!');
+        };
+
+        // Engelleme: kullanıcı UID ile engellenir; engellenen kişilerin genel sohbet mesajları gizlenir.
+        function startWrtsBlockWatcher() {
+            if(!currentUser)return;
+            db.ref(`wrts_blocks/${currentUser.uid}`).on('value',snap=>{wrtsBlockedCache=snap.val()||{};renderWrtsBlockedUsers();});
+        }
+        function renderWrtsBlockedUsers(){
+            const el=document.getElementById('blocked-users-list'); if(!el)return;
+            const entries=Object.entries(wrtsBlockedCache||{});
+            el.innerHTML=entries.length?entries.map(([uid,v])=>`<div class="flex items-center justify-between gap-2 py-1"><span class="truncate">${escapeHtml(v.name||uid)}</span><button type="button" onclick="unblockWrtsUser('${escapeHtml(uid)}')" class="text-emerald-300 font-bold">Engeli kaldır</button></div>`).join(''):'Engellenen kullanıcı yok.';
+        }
+        window.blockWrtsUserFromInput=async function(){
+            const inp=document.getElementById('block-user-uid'), uid=(inp?.value||'').trim();
+            if(!currentUser||!uid||uid===currentUser.uid)return showToast('Geçerli bir kullanıcı UID gir.','error');
+            const snap=await db.ref(`users_registry/${uid}`).once('value');
+            const user=snap.val()||{}; const name=user.name||user.isim||uid;
+            await db.ref(`wrts_blocks/${currentUser.uid}/${uid}`).set({name,at:Date.now()});
+            if(inp)inp.value=''; showToast(`${name} engellendi.`);
+        };
+        window.unblockWrtsUser=async function(uid){if(!currentUser)return;await db.ref(`wrts_blocks/${currentUser.uid}/${uid}`).remove();showToast('Engel kaldırıldı.');};
+
+        // Gartic Phone temel çok oyunculu çizim/tahmin odası.
+        function initGarticCanvas(){
+            const c=document.getElementById('gartic-canvas'); if(!c||c.dataset.ready)return; c.dataset.ready='1';
+            const ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);ctx.lineWidth=5;ctx.lineCap='round';ctx.strokeStyle='#111827';
+            const point=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};};
+            c.addEventListener('pointerdown',e=>{if(!wrtsGarticCode)return;wrtsGarticDrawing=true;wrtsGarticLastPoint=point(e);c.setPointerCapture(e.pointerId);});
+            c.addEventListener('pointermove',e=>{if(!wrtsGarticDrawing||!wrtsGarticCode)return;const p=point(e),a=wrtsGarticLastPoint;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(p.x,p.y);ctx.stroke();wrtsGarticStrokeRef?.push({x1:a.x/c.width,y1:a.y/c.height,x2:p.x/c.width,y2:p.y/c.height,color:'#111827',width:5,uid:currentUser.uid});wrtsGarticLastPoint=p;});
+            ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>c.addEventListener(ev,()=>{wrtsGarticDrawing=false;wrtsGarticLastPoint=null;}));
+        }
+        window.createGarticRoom=async function(){
+            if(!currentUser)return; const code=Math.random().toString(36).slice(2,8).toUpperCase();
+            await db.ref(`gartic_rooms/${code}`).set({hostUid:currentUser.uid,createdAt:Date.now(),players:{[currentUser.uid]:getMyData().name},status:'drawing'});
+            const input=document.getElementById('gartic-room-code');if(input)input.value=code;connectGarticRoom(code);
+        };
+        window.joinGarticRoom=async function(){const code=(document.getElementById('gartic-room-code')?.value||'').trim().toUpperCase();if(!/^[A-Z0-9]{4,16}$/.test(code))return showToast('Geçerli oda kodu gir.','error');const snap=await db.ref(`gartic_rooms/${code}`).once('value');if(!snap.exists())return showToast('Oda bulunamadı.','error');await db.ref(`gartic_rooms/${code}/players/${currentUser.uid}`).set(getMyData().name);connectGarticRoom(code);};
+        function connectGarticRoom(code){
+            if(wrtsGarticRoomRef)wrtsGarticRoomRef.off(); if(wrtsGarticStrokeRef)wrtsGarticStrokeRef.off(); if(wrtsGarticGuessRef)wrtsGarticGuessRef.off();
+            wrtsGarticCode=code;wrtsGarticRoomRef=db.ref(`gartic_rooms/${code}`);wrtsGarticStrokeRef=db.ref(`gartic_rooms/${code}/strokes`);wrtsGarticGuessRef=db.ref(`gartic_rooms/${code}/guesses`);
+            document.getElementById('gartic-room-status').textContent=`Oda: ${code} · Aynı kodu arkadaşlarınla paylaş.`;
+            const c=document.getElementById('gartic-canvas'),ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+            wrtsGarticStrokeRef.on('child_added',s=>{const d=s.val();if(!d||d.uid===currentUser.uid)return;ctx.strokeStyle=d.color||'#111827';ctx.lineWidth=d.width||5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(d.x1*c.width,d.y1*c.height);ctx.lineTo(d.x2*c.width,d.y2*c.height);ctx.stroke();});
+            wrtsGarticRoomRef.child('players').on('value',s=>{const el=document.getElementById('gartic-players');if(el)el.textContent='Oyuncular: '+Object.values(s.val()||{}).join(', ');});
+            wrtsGarticGuessRef.limitToLast(20).on('value',s=>{const el=document.getElementById('gartic-guesses');if(!el)return;const rows=[];s.forEach(c=>rows.push(c.val()));el.innerHTML=rows.map(v=>`<div><b>${escapeHtml(v.name||'Oyuncu')}:</b> ${escapeHtml(v.text||'')}</div>`).join('')||'Henüz tahmin yok.';el.scrollTop=el.scrollHeight;});
+        }
+        window.clearGarticCanvas=function(){const c=document.getElementById('gartic-canvas');if(!c)return;c.getContext('2d').fillStyle='#fff';c.getContext('2d').fillRect(0,0,c.width,c.height);if(wrtsGarticCode)wrtsGarticStrokeRef?.remove();};
+        window.sendGarticGuess=function(){const inp=document.getElementById('gartic-guess'),text=(inp?.value||'').trim();if(!wrtsGarticCode||!text)return;wrtsGarticGuessRef.push({uid:currentUser.uid,name:getMyData().name,text:text.slice(0,100),at:Date.now()});inp.value='';};
+
+        // Oturum açıldığında engel listesini dinlemeye başla.
+        const wrtsOriginalAuthInitMarker = true;
+        auth.onAuthStateChanged(user => { if(user) setTimeout(startWrtsBlockWatcher, 0); else wrtsBlockedCache={}; });
+
     </script>
 </body>
 </html>
