@@ -439,6 +439,27 @@
                 <button type="button" onclick="closeModal('admin-panel-modal')" class="text-sky-200 font-bold">✕</button>
             </div>
 
+            <section id="admin-welcome-card" class="bg-gradient-to-br from-amber-950/70 to-[#07152a] border border-amber-400/35 rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <div id="admin-welcome-greeting" class="text-sm font-black text-amber-300">👑 Selam patron!</div>
+                        <div id="admin-welcome-date" class="text-[10px] text-sky-200/70"></div>
+                    </div>
+                    <span class="text-2xl">🤖</span>
+                </div>
+                <p class="text-[11px] text-sky-100/85">WrtS Chat Bot hazır. Günlük olayları ve sisteme eklenen güncellemeleri senin için derledim.</p>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <div class="bg-black/20 rounded-xl p-2 text-center"><div id="admin-daily-event-count" class="text-lg font-black text-cyan-300">—</div><div class="text-[9px] text-sky-200/70">Bugünkü olay</div></div>
+                    <div class="bg-black/20 rounded-xl p-2 text-center"><div id="admin-daily-mod-count" class="text-lg font-black text-amber-300">—</div><div class="text-[9px] text-sky-200/70">Moderasyon</div></div>
+                    <div class="bg-black/20 rounded-xl p-2 text-center"><div id="admin-open-report-count" class="text-lg font-black text-rose-300">—</div><div class="text-[9px] text-sky-200/70">Açık şikâyet</div></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="bg-black/20 rounded-xl p-2"><div class="text-[10px] font-black text-cyan-300 mb-1">🗓️ Günlük olaylar</div><div id="admin-daily-events" class="text-[10px] text-sky-100/85 space-y-1">Olaylar yükleniyor...</div></div>
+                    <div class="bg-black/20 rounded-xl p-2"><div class="text-[10px] font-black text-emerald-300 mb-1">✨ Eklenen güncellemeler</div><div id="admin-recent-updates" class="text-[10px] text-sky-100/85 space-y-1">Güncellemeler yükleniyor...</div></div>
+                </div>
+                <div class="flex justify-end"><button type="button" onclick="loadAdminWelcomeBriefing()" class="text-[10px] text-cyan-300 underline">Brifingi yenile</button></div>
+            </section>
+
             <div id="admin-tabs" class="flex gap-1 bg-[#070e1d] p-1 rounded-xl text-[11px] font-bold overflow-x-auto no-scrollbar"></div>
 
             <!-- KULLANICILAR -->
@@ -1436,6 +1457,7 @@
             closeModal('admin-pass-modal');
             openModal('admin-panel-modal');
             switchAdminTab('users');
+            loadAdminWelcomeBriefing();
         };
 
         let adminActiveTab = 'users';
@@ -1730,6 +1752,52 @@
         window.adminFreezeUser=async function(uid,encName){if(!isAuthorizedAdmin())return;const name=decodeURIComponent(encName||'Kullanıcı');const r=await adminAskDuration(`${name} hesabını dondur`,'Yönetici kararı ile geçici dondurma.');if(!r)return;await db.ref(`user_frozen/${uid}`).set({active:true,until:r.ms?Date.now()+r.ms:0,reason:r.reason,by:currentUser.uid,at:Date.now()});adminLog('freeze',uid,name,r.label);loadAdminUsersList();};
         window.adminUnfreezeUser=async function(uid,encName){if(!isAuthorizedAdmin())return;await db.ref(`user_frozen/${uid}`).remove();adminLog('unfreeze',uid,decodeURIComponent(encName||''),'Hesap dondurması kaldırıldı');showToast('Hesap dondurması kaldırıldı.');};
         window.adminUserNote=async function(uid,encName){if(!isAuthorizedAdmin())return;const note=prompt('Yönetici notu:');if(!note||!note.trim())return;await db.ref(`admin_user_notes/${uid}`).push({text:note.trim().slice(0,500),by:currentUser.uid,at:Date.now()});adminLog('user_note',uid,decodeURIComponent(encName||''),note.slice(0,100));showToast('Not kaydedildi.');};
+
+        // ==================== PATRON KARŞILAMA + GÜNLÜK BRİFİNG ====================
+        window.loadAdminWelcomeBriefing = async function() {
+            if (!isAuthorizedAdmin()) return;
+            const greeting = document.getElementById('admin-welcome-greeting');
+            const dateEl = document.getElementById('admin-welcome-date');
+            const eventsEl = document.getElementById('admin-daily-events');
+            const updatesEl = document.getElementById('admin-recent-updates');
+            const now = Date.now();
+            const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+            const since = dayStart.getTime();
+            if (greeting) greeting.textContent = `👑 Selam patron${getMyData()?.name ? ', ' + getMyData().name : ''}!`;
+            if (dateEl) dateEl.textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            if (eventsEl) eventsEl.textContent = 'Günlük olaylar yükleniyor...';
+            if (updatesEl) updatesEl.textContent = 'Güncellemeler yükleniyor...';
+            try {
+                const [adminLogsSnap, modLogsSnap, reportsSnap, updatesSnap, botReportsSnap] = await Promise.all([
+                    db.ref('admin_logs').limitToLast(250).once('value'),
+                    db.ref('bot_moderation_logs').limitToLast(250).once('value'),
+                    db.ref('reports').limitToLast(150).once('value'),
+                    db.ref('app_updates').limitToLast(12).once('value'),
+                    db.ref('bot_admin_reports').limitToLast(30).once('value')
+                ]);
+                const adminLogs = Object.values(adminLogsSnap.val() || {}).filter(x => x && Number(x.at) >= since).sort((a,b) => b.at-a.at);
+                const modLogs = Object.values(modLogsSnap.val() || {}).filter(x => x && Number(x.at) >= since).sort((a,b) => b.at-a.at);
+                const openReports = Object.values(reportsSnap.val() || {}).filter(x => x && x.status !== 'closed');
+                const eventCount = adminLogs.length + modLogs.length;
+                const countEl = document.getElementById('admin-daily-event-count'); if (countEl) countEl.textContent = eventCount;
+                const modCountEl = document.getElementById('admin-daily-mod-count'); if (modCountEl) modCountEl.textContent = modLogs.length;
+                const reportCountEl = document.getElementById('admin-open-report-count'); if (reportCountEl) reportCountEl.textContent = openReports.length;
+                const eventRows = [
+                    ...adminLogs.map(x => ({ at: x.at || 0, html: `• ${escapeHtml(ADMIN_ACTION_LABELS[x.action] || x.action || 'Yönetici işlemi')}${x.targetName ? ' — ' + escapeHtml(x.targetName) : ''}` })),
+                    ...modLogs.map(x => ({ at: x.at || 0, html: `• 🤖 ${escapeHtml(x.name || 'Kullanıcı')}: ${escapeHtml(x.reason || 'Bot moderasyonu')}` }))
+                ].sort((a,b) => b.at-a.at).slice(0, 7);
+                if (eventsEl) eventsEl.innerHTML = eventRows.length ? eventRows.map(x => `<div class="border-b border-white/5 pb-1">${x.html} <span class="text-sky-300/50">${escapeHtml(formatDateTimeTR(x.at))}</span></div>`).join('') : '<div>Bugün henüz kaydedilmiş bir yönetici veya bot olayı yok.</div>';
+
+                const updateRows = Object.values(updatesSnap.val() || {}).filter(Boolean).sort((a,b) => (b.at || 0) - (a.at || 0));
+                const botUpdateRows = Object.values(botReportsSnap.val() || {}).filter(x => x && /güncelleme|update|özellik/i.test(x.title || '')).sort((a,b) => (b.at || 0) - (a.at || 0));
+                const combinedUpdates = [...updateRows.map(x => ({title:x.title || x.version || 'Sistem güncellemesi', detail:x.description || x.summary || '', at:x.at || 0})), ...botUpdateRows.map(x => ({title:x.title, detail:x.summary || '', at:x.at || 0}))].sort((a,b) => b.at-a.at).slice(0, 5);
+                if (updatesEl) updatesEl.innerHTML = combinedUpdates.length ? combinedUpdates.map(x => `<div class="border-b border-white/5 pb-1"><b class="text-emerald-200">• ${escapeHtml(x.title)}</b>${x.detail ? `<div class="text-sky-200/70">${escapeHtml(x.detail).slice(0,180)}</div>` : ''}${x.at ? `<div class="text-sky-300/45">${escapeHtml(formatDateTimeTR(x.at))}</div>` : ''}</div>`).join('') : '<div>• Yönetici paneline patron karşılama ve günlük brifing eklendi.</div><div>• Bot taraması ve yönetici rapor ekranı mevcut.</div><div>• Spam/flood kontrolü, bağlantı engelleme ve /bot komutları etkin kodda bulunuyor.</div><div class="text-sky-300/45">Yayınlanan yeni sürüm notları app_updates kaydından otomatik listelenir.</div>';
+            } catch (err) {
+                if (eventsEl) eventsEl.textContent = 'Günlük olaylar okunamadı. Firebase izinlerini kontrol et.';
+                if (updatesEl) updatesEl.textContent = 'Güncellemeler okunamadı. Firebase izinlerini kontrol et.';
+                console.warn('Admin briefing could not load', err);
+            }
+        };
 
         // ==================== WRTS CHAT BOT: YÖNETİCİ RAPORLARI ====================
         function wrtsBotReportLine(label, value) { return `<div class="flex justify-between gap-2"><span>${escapeHtml(label)}</span><b class="text-cyan-200">${escapeHtml(String(value))}</b></div>`; }
