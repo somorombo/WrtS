@@ -382,7 +382,9 @@
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('whiteboard-modal'); initWhiteboard();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🎨</span> Ortak Tahta</button>
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openCinemaModal();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🎬</span> Ortak Sinema</button>
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('games-modal'); initGames();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🎮</span> Oyun Salonu</button>
+                <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('tournaments-modal'); loadPublicTournaments();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🏆</span> Turnuvalar</button>
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('leaderboard-modal'); loadLeaderboard();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🏅</span> Lig Tablosu</button>
+                <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('rewards-modal'); loadRewardsPanel();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🎁</span> Ödüller</button>
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('stats-modal'); loadStats();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>📊</span> Lig & İstatistik</button>
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openMyProfile();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>⚙️</span> Ayarlarım</button>
                 <!-- SADECE YETKİLİ YÖNETİCİ HESABINDA GÖRÜNÜR -->
@@ -481,6 +483,28 @@
                 </div>
                 <div id="admin-logs-list" class="space-y-1.5 max-h-[56vh] overflow-y-auto pr-1"></div>
             </div>
+            <div id="admin-section-live" class="hidden space-y-2">
+                <div class="flex justify-between items-center"><span class="text-[11px] text-cyan-300 font-bold">Canlı sistem durumu</span><button type="button" onclick="loadAdminLive()" class="bg-sky-900/70 text-cyan-200 px-2.5 py-1 rounded-lg text-[10px] font-bold">🔄 Yenile</button></div>
+                <div id="admin-live-cards" class="grid grid-cols-2 gap-2"></div><div id="admin-recent-users" class="space-y-1.5"></div>
+            </div>
+            <div id="admin-section-tournaments" class="hidden space-y-2">
+                <div class="text-[11px] text-cyan-300 font-bold">🏆 Turnuva oluştur / yönet</div>
+                <input id="admin-tournament-name" maxlength="60" placeholder="Turnuva adı" class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs">
+                <div class="flex gap-1.5"><input id="admin-tournament-game" maxlength="30" placeholder="Oyun (örn. Satranç)" class="flex-1 min-w-0 bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs"><input id="admin-tournament-prize" maxlength="30" placeholder="Ödül" class="w-24 bg-[#070e1d] border border-sky-400/30 rounded-xl px-2 py-2 text-xs"></div>
+                <button type="button" onclick="adminCreateTournament()" class="w-full bg-gradient-to-r from-amber-500 to-orange-600 py-2 rounded-xl text-xs font-black text-slate-950">+ Turnuva Oluştur</button><div id="admin-tournaments-list" class="space-y-2 max-h-[44vh] overflow-y-auto"></div>
+            </div>
+            <div id="admin-section-rewards" class="hidden space-y-2">
+                <div class="text-[11px] text-cyan-300 font-bold">🎁 Coin ve rozet işlemleri</div>
+                <input id="admin-reward-uid" placeholder="Kullanıcı UID" class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs">
+                <div class="flex gap-1.5"><input id="admin-coin-amount" type="number" min="1" max="100000" placeholder="Coin miktarı" class="flex-1 min-w-0 bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs"><button type="button" onclick="adminAdjustCoins(1)" class="bg-emerald-700/70 px-3 rounded-xl text-xs font-bold">+ Ver</button><button type="button" onclick="adminAdjustCoins(-1)" class="bg-red-700/70 px-3 rounded-xl text-xs font-bold">− Al</button></div>
+                <input id="admin-badge-name" maxlength="32" placeholder="Rozet adı" class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs"><button type="button" onclick="adminAssignBadge()" class="w-full bg-sky-700/70 py-2 rounded-xl text-xs font-bold">Rozet Tanımla</button><div id="admin-reward-history" class="space-y-1.5 max-h-[34vh] overflow-y-auto"></div>
+            </div>
+            <div id="admin-section-system" class="hidden space-y-2">
+                <div class="text-[11px] text-cyan-300 font-bold">⚙️ Acil sistem kontrolleri</div><div id="admin-system-state" class="text-[11px] text-sky-200/75"></div>
+                <div class="flex flex-wrap gap-1.5"><button type="button" onclick="adminSetSystemFlag('maintenance',true)" class="bg-amber-700/70 px-2.5 py-2 rounded-lg text-[10px] font-bold">Bakım Aç</button><button type="button" onclick="adminSetSystemFlag('maintenance',false)" class="bg-emerald-700/70 px-2.5 py-2 rounded-lg text-[10px] font-bold">Bakım Kapat</button><button type="button" onclick="adminSetSystemFlag('readonly',true)" class="bg-amber-700/70 px-2.5 py-2 rounded-lg text-[10px] font-bold">Sohbeti Salt Okunur Yap</button><button type="button" onclick="adminSetSystemFlag('readonly',false)" class="bg-emerald-700/70 px-2.5 py-2 rounded-lg text-[10px] font-bold">Sohbeti Aç</button><button type="button" onclick="adminSetSystemFlag('gamesDisabled',true)" class="bg-red-700/70 px-2.5 py-2 rounded-lg text-[10px] font-bold">Oyunları Kapat</button><button type="button" onclick="adminSetSystemFlag('gamesDisabled',false)" class="bg-emerald-700/70 px-2.5 py-2 rounded-lg text-[10px] font-bold">Oyunları Aç</button></div>
+                <textarea id="admin-global-notice" rows="2" maxlength="300" placeholder="Tüm kullanıcılara duyuru..." class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl p-2 text-xs"></textarea><button type="button" onclick="adminSendGlobalNotice()" class="w-full bg-gradient-to-r from-amber-500 to-orange-600 py-2 rounded-xl text-xs font-black text-slate-950">Duyuruyu Gönder</button>
+            </div>
+            <div id="admin-section-security" class="hidden space-y-2"><div class="text-[11px] text-cyan-300 font-bold">🛡️ Yönetici rolleri ve güvenlik olayları</div><input id="admin-role-uid" placeholder="Yetki verilecek UID" class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs"><select id="admin-role-value" class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs"><option value="moderator">Moderatör</option><option value="admin">Yönetici</option><option value="none">Yetkiyi kaldır</option></select><button type="button" onclick="adminSetRole()" class="w-full bg-sky-700/70 py-2 rounded-xl text-xs font-bold">Rolü Kaydet</button><div id="admin-security-list" class="space-y-1.5"></div></div>
         </div>
     </div>
 
@@ -500,6 +524,9 @@
             </div>
         </div>
     </div>
+
+    <div id="tournaments-modal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4"><div class="winter-card border border-amber-400/40 rounded-3xl p-5 w-full max-w-sm space-y-3"><div class="flex justify-between items-center"><h3 class="font-bold text-amber-300">🏆 Turnuvalar</h3><button type="button" onclick="closeModal('tournaments-modal')">✕</button></div><div id="public-tournaments-list" class="space-y-2"></div></div></div>
+    <div id="rewards-modal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4"><div class="winter-card border border-amber-400/40 rounded-3xl p-5 w-full max-w-sm space-y-3"><div class="flex justify-between items-center"><h3 class="font-bold text-amber-300">🎁 Ödüllerim</h3><button type="button" onclick="closeModal('rewards-modal')">✕</button></div><div id="my-rewards-content" class="space-y-2 text-xs"></div></div></div>
 
     <!-- DUYURU MODALI -->
     <div id="announcement-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
@@ -767,7 +794,9 @@
                 <button type="button" onclick="switchGameTab('xox')" id="tab-xox" class="flex-1 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-sky-300/60">XOX</button>
                 <button type="button" onclick="switchGameTab('battleship')" id="tab-battleship" class="flex-1 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-sky-300/60">Amiral</button>
                 <button type="button" onclick="switchGameTab('guess')" id="tab-guess" class="flex-1 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-sky-300/60">Sayı</button>
+                <button type="button" onclick="switchGameTab('gartic')" id="tab-gartic" class="flex-1 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-sky-300/60">🎨 Gartic</button>
             </div>
+            <div id="game-panel-gartic" class="hidden space-y-3 py-3"><div class="text-sm font-black text-cyan-300">🎨 Gartic Phone</div><p class="text-xs text-sky-200/80">Arkadaşlarınla çizim ve tahmin oyunu oyna. Oyun yeni sekmede açılır.</p><button type="button" onclick="window.open('https://garticphone.com/','_blank','noopener')" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 py-2.5 rounded-xl text-xs font-bold text-white">Gartic Phone'u Aç ↗</button></div>
 
             <!-- SATRANÇ PANELİ -->
             <div id="game-panel-chess" class="space-y-2 py-0.5">
@@ -897,37 +926,6 @@
                 <p id="guess-hint" class="text-xs text-sky-200/80 min-h-[1rem]"></p>
                 <button type="button" onclick="resetGuessGame()" class="w-full bg-sky-950 hover:bg-sky-800/60 py-2 rounded-xl text-xs font-bold text-sky-200 transition">Yeni Sayı Üret</button>
             </div>
-            <!-- YENİ EK MODÜLLER: Turnuva, Gartic Phone ve WrtS Coin -->
-            <div class="border-t border-sky-400/20 pt-2 space-y-2 text-left">
-                <div class="flex gap-1">
-                    <button type="button" onclick="showExtraGamePanel('tournaments')" class="flex-1 bg-sky-950/80 border border-sky-400/30 rounded-lg py-1.5 text-[10px] font-bold text-cyan-200">🏆 Turnuvalar</button>
-                    <button type="button" onclick="showExtraGamePanel('gartic')" class="flex-1 bg-sky-950/80 border border-sky-400/30 rounded-lg py-1.5 text-[10px] font-bold text-cyan-200">🎨 Gartic Phone</button>
-                    <button type="button" onclick="showExtraGamePanel('rewards')" class="flex-1 bg-sky-950/80 border border-sky-400/30 rounded-lg py-1.5 text-[10px] font-bold text-cyan-200">🎁 Ödüller</button>
-                </div>
-                <section id="extra-panel-tournaments" class="hidden space-y-2">
-                    <div class="text-xs font-black text-cyan-300">🏆 WrtS Turnuvaları</div>
-                    <div class="grid grid-cols-2 gap-1.5">
-                        <input id="tournament-name" maxlength="40" placeholder="Turnuva adı" class="min-w-0 bg-[#070e1d] border border-sky-400/30 rounded-lg p-2 text-xs">
-                        <select id="tournament-game" class="bg-[#070e1d] border border-sky-400/30 rounded-lg p-2 text-xs"><option value="XOX">XOX</option><option value="Satranç">Satranç</option><option value="Amiral Battı">Amiral Battı</option><option value="Serbest">Serbest</option></select>
-                    </div>
-                    <button type="button" onclick="createWrtsTournament()" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 rounded-lg py-2 text-xs font-bold">+ Turnuva Oluştur</button>
-                    <div id="tournament-list" class="space-y-1.5 max-h-44 overflow-y-auto text-xs">Turnuvalar yükleniyor...</div>
-                </section>
-                <section id="extra-panel-gartic" class="hidden space-y-2">
-                    <div class="text-xs font-black text-cyan-300">🎨 Gartic Phone — çiz ve tahmin et</div>
-                    <div class="flex gap-1.5"><input id="gartic-room-code" maxlength="16" placeholder="Oda kodu" class="flex-1 min-w-0 bg-[#070e1d] border border-sky-400/30 rounded-lg p-2 text-xs"><button type="button" onclick="joinGarticRoom()" class="bg-sky-600 px-3 rounded-lg text-xs font-bold">Katıl</button><button type="button" onclick="createGarticRoom()" class="bg-indigo-600 px-3 rounded-lg text-xs font-bold">Kur</button></div>
-                    <div id="gartic-room-status" class="text-[10px] text-sky-200">Bir oda kodu gir veya yeni oda kur.</div>
-                    <canvas id="gartic-canvas" width="640" height="360" class="w-full bg-white rounded-xl border border-sky-400/40 touch-none" style="max-height:220px"></canvas>
-                    <div class="flex gap-1.5"><button type="button" onclick="clearGarticCanvas()" class="bg-red-900/60 border border-red-500/30 rounded-lg px-3 py-1.5 text-[10px]">Temizle</button><input id="gartic-guess" maxlength="100" placeholder="Tahminini yaz..." class="flex-1 min-w-0 bg-[#070e1d] border border-sky-400/30 rounded-lg px-2 text-xs"><button type="button" onclick="sendGarticGuess()" class="bg-sky-600 rounded-lg px-3 text-[10px] font-bold">Gönder</button></div>
-                    <div id="gartic-players" class="text-[10px] text-sky-200"></div><div id="gartic-guesses" class="bg-[#070e1d] rounded-lg p-2 max-h-24 overflow-y-auto text-[10px] text-sky-100">Oyun sohbeti</div>
-                </section>
-                <section id="extra-panel-rewards" class="hidden space-y-2">
-                    <div class="text-xs font-black text-cyan-300">🎁 WrtS Coin Ödülleri</div>
-                    <div class="bg-[#070e1d] border border-amber-400/30 rounded-xl p-3 text-center"><div class="text-[10px] text-amber-200">Coin bakiyen</div><div id="wrts-coin-balance" class="text-2xl font-black text-amber-300">0 🪙</div></div>
-                    <div class="text-[10px] text-sky-200">Coinler turnuva katılımı ve oyun başarılarıyla kazanılır. LP lig puanların bundan ayrı tutulur.</div>
-                    <div id="wrts-reward-history" class="text-[10px] text-sky-200 max-h-28 overflow-y-auto"></div>
-                </section>
-            </div>
         </div>
     </div>
 
@@ -1051,12 +1049,6 @@
             <div class="flex gap-2 pt-1">
                 <button type="button" id="save-profile" class="flex-1 bg-gradient-to-r from-sky-500 to-blue-600 py-2.5 rounded-xl text-xs font-bold text-white">Kaydet</button>
                 <button type="button" id="modal-logout" class="bg-amber-600/20 text-amber-400 px-3 py-2.5 rounded-xl text-xs font-bold">Çıkış</button>
-            </div>
-            <hr class="border-sky-400/20 my-2">
-            <div class="space-y-1.5">
-                <div class="text-[11px] font-bold text-cyan-300">🚫 Engelleme Yönetimi</div>
-                <div class="flex gap-1.5"><input id="block-user-uid" placeholder="Engellenecek kullanıcı UID" class="flex-1 min-w-0 bg-[#070e1d] border border-red-400/30 rounded-lg px-2 py-1.5 text-[10px]"><button type="button" onclick="blockWrtsUserFromInput()" class="bg-red-700/70 text-white rounded-lg px-2 py-1.5 text-[10px] font-bold">Engelle</button></div>
-                <div id="blocked-users-list" class="text-[10px] text-sky-200">Engellenen kullanıcılar yükleniyor...</div>
             </div>
             <hr class="border-sky-400/20 my-2">
             <button type="button" onclick="openDeleteAccountModal()" class="w-full bg-red-600/20 hover:bg-red-600/40 text-red-400 py-2.5 rounded-xl text-xs font-bold transition">⚠️ 2 Adımlı Hesap Silme</button>
@@ -1234,7 +1226,12 @@
             { id: 'rooms', label: '🏠 Odalar' },
             { id: 'words', label: '🚫 Kelimeler' },
             { id: 'stats', label: '📈 İstatistik' },
-            { id: 'logs', label: '📜 Geçmiş' }
+            { id: 'logs', label: '📜 Geçmiş' },
+            { id: 'live', label: '🟢 Canlı' },
+            { id: 'tournaments', label: '🏆 Turnuva' },
+            { id: 'rewards', label: '🎁 Ödül' },
+            { id: 'system', label: '⚙️ Sistem' },
+            { id: 'security', label: '🛡️ Yetki' }
         ];
 
         function adminModalOpen() {
@@ -1296,6 +1293,8 @@
         function canSendNow() {
             if (!currentUser) return false;
             if (isAuthorizedAdmin()) return true;
+            if (window.wrtsSystemFlags && (window.wrtsSystemFlags.maintenance || window.wrtsSystemFlags.readonly)) { showToast(window.wrtsSystemFlags.maintenance ? 'Sistem bakım modunda.' : 'Sohbet geçici olarak salt okunur.', 'error'); return false; }
+            if (window.myFrozenState && window.myFrozenState.active) { showToast('Hesabınız geçici olarak donduruldu.', 'error'); return false; }
             if (isMuteActive(myMuteInfo)) {
                 const left = myMuteInfo.until ? ` (${formatRemaining(myMuteInfo.until - Date.now())} kaldı)` : '';
                 showToast(`Susturuldun${left}.${myMuteInfo.reason ? ' ' + myMuteInfo.reason : ''}`, 'error');
@@ -1321,6 +1320,7 @@
             if (adminWatchersStarted || !isAuthorizedAdmin()) return;
             adminWatchersStarted = true;
             const startedAt = Date.now();
+            db.ref('system_controls').on('value', snap => { window.wrtsSystemFlags = snap.val() || {}; if (adminModalOpen()) loadAdminSystemState(); });
             db.ref('reports').limitToLast(100).on('value', snap => {
                 adminOpenReportCount = Object.values(snap.val() || {}).filter(r => r && r.status !== 'closed').length;
                 if (adminModalOpen()) renderAdminTabs();
@@ -1330,6 +1330,41 @@
                 if (r && r.at >= startedAt) triggerNotification("Yeni Şikayet", `${r.reporterName || 'Bir kullanıcı'}, ${r.senderName || 'bir kullanıcıyı'} şikayet etti.`);
             });
         }
+
+
+        window.loadPublicTournaments=async function(){const el=document.getElementById('public-tournaments-list');const s=await db.ref('tournaments').limitToLast(50).once('value');const a=Object.entries(s.val()||{}).filter(([,t])=>t.status!=='cancelled').reverse();el.innerHTML=a.map(([id,t])=>`<div class="bg-[#070e1d] border border-amber-400/25 rounded-xl p-3 text-xs space-y-1"><b class="text-amber-300">${escapeHtml(t.name||'Turnuva')}</b><div>${escapeHtml(t.game||'')} • ${escapeHtml(t.status||'planned')}</div><div>Ödül: ${escapeHtml(t.prize||'—')}</div><button onclick="joinTournament('${id}')" class="bg-sky-700/70 px-3 py-1 rounded-lg">Katıl</button></div>`).join('')||'<p class="text-xs text-sky-300/60">Aktif turnuva bulunmuyor.</p>';};
+        window.joinTournament=async function(id){if(!currentUser)return;await db.ref(`tournaments/${id}/participants/${currentUser.uid}`).set({uid:currentUser.uid,name:getMyData().name,at:Date.now()});showToast('Turnuvaya katıldın.');loadPublicTournaments();};
+        // ==================== EK YÖNETİM MODÜLLERİ ====================
+        window.loadAdminLive = async function() {
+            if (!isAuthorizedAdmin()) return;
+            const [reg, rooms, games] = await Promise.all([db.ref('users_registry').once('value'), db.ref('oda_listesi').once('value'), db.ref('games').once('value')]);
+            const users = Object.entries(reg.val() || {}).filter(([uid]) => uid !== WRTS_BOT_ID);
+            const online = Object.entries(activeUsersData || {}).filter(([uid,v]) => uid !== WRTS_BOT_ID && v && v.state === 'online').length;
+            const roomCount = Object.keys(rooms.val() || {}).length + 3;
+            const activeGames = Object.values(games.val() || {}).reduce((n, room) => n + Object.values(room || {}).filter(g => g && (g.players || g.board)).length, 0);
+            const today = new Date(); today.setHours(0,0,0,0);
+            const dau = Object.values(activeUsersData || {}).filter(v => v && (v.lastSeen || 0) >= today.getTime()).length;
+            const cards = document.getElementById('admin-live-cards'); if (cards) cards.innerHTML = [['🟢','Çevrimiçi',online],['🏠','Oda',roomCount],['🎮','Aktif oyun',activeGames],['📅','Bugün aktif',dau]].map(x=>`<div class="bg-[#070e1d] border border-sky-400/25 rounded-2xl p-3 text-center"><div>${x[0]}</div><b class="text-xl text-cyan-300">${x[2]}</b><div class="text-[10px] text-sky-200/70">${x[1]}</div></div>`).join('');
+            const recent = users.sort((a,b)=>(b[1].createdAt||b[1].registeredAt||0)-(a[1].createdAt||a[1].registeredAt||0)).slice(0,8);
+            const list=document.getElementById('admin-recent-users'); if(list) list.innerHTML='<div class="text-[11px] font-bold text-cyan-300 pt-2">Son kayıt olan kullanıcılar</div>'+ (recent.map(([uid,u])=>`<div class="bg-[#070e1d] border border-sky-400/20 rounded-xl p-2 text-[11px]">${escapeHtml(u.name||'İsimsiz')} <span class="text-sky-300/60">${escapeHtml(u.email||'')}</span></div>`).join('') || '<p class="text-xs text-sky-300/60">Kayıt yok.</p>');
+        };
+        window.loadAdminTournaments = async function(){ if(!isAuthorizedAdmin())return; const el=document.getElementById('admin-tournaments-list'); if(!el)return; const s=await db.ref('tournaments').limitToLast(50).once('value'); const arr=Object.entries(s.val()||{}).reverse(); el.innerHTML=arr.map(([id,t])=>`<div class="bg-[#070e1d] border border-amber-400/25 rounded-xl p-2.5 space-y-1 text-xs"><b class="text-amber-300">${escapeHtml(t.name||'Turnuva')}</b><div>${escapeHtml(t.game||'')} • Ödül: ${escapeHtml(t.prize||'—')} • ${escapeHtml(t.status||'planned')}</div><div class="flex gap-1.5"><button onclick="adminTournamentStatus('${id}','active')" class="bg-emerald-700/60 px-2 py-1 rounded">Başlat</button><button onclick="adminTournamentStatus('${id}','cancelled')" class="bg-red-700/60 px-2 py-1 rounded">İptal</button><button onclick="adminTournamentParticipants('${id}')" class="bg-sky-700/60 px-2 py-1 rounded">Katılımcılar</button><button onclick="adminTournamentResult('${id}')" class="bg-indigo-700/60 px-2 py-1 rounded">Sonuç Gir</button></div></div>`).join('')||'<p class="text-xs text-sky-300/60">Henüz turnuva yok.</p>'; };
+        window.adminCreateTournament=async function(){ if(!isAuthorizedAdmin())return; const name=document.getElementById('admin-tournament-name').value.trim(),game=document.getElementById('admin-tournament-game').value.trim(),prize=document.getElementById('admin-tournament-prize').value.trim(); if(!name||!game)return showToast('Turnuva adı ve oyun gerekli.','error'); const ref=db.ref('tournaments').push(); await ref.set({name,game,prize,status:'planned',createdAt:Date.now(),createdBy:currentUser.uid,participants:{},matches:{}}); adminLog('tournament_create','',name,game); ['admin-tournament-name','admin-tournament-game','admin-tournament-prize'].forEach(id=>document.getElementById(id).value=''); loadAdminTournaments(); };
+        window.adminTournamentStatus=async function(id,status){if(!isAuthorizedAdmin())return; await db.ref(`tournaments/${id}/status`).set(status); adminLog('tournament_status','',id,status); loadAdminTournaments();};
+        window.adminTournamentParticipants=async function(id){if(!isAuthorizedAdmin())return; const s=await db.ref(`tournaments/${id}/participants`).once('value'); const p=s.val()||{}; const rows=Object.entries(p); if(!rows.length)return alert('Katılımcı yok.'); const choice=prompt('Katılımcılar: '+rows.map(([uid,x])=>uid+': '+(x.name||'Kullanıcı')).join(' | ')+' — Çıkarmak için UID gir:'); if(choice && p[choice]){await db.ref(`tournaments/${id}/participants/${choice}`).remove();adminLog('tournament_kick',choice,p[choice].name||choice,id);loadAdminTournaments();}};
+        window.adminTournamentResult=async function(id){if(!isAuthorizedAdmin())return;const result=prompt('Maç sonucu / tur notu:');if(!result||!result.trim())return;await db.ref(`tournaments/${id}/matches`).push({result:result.trim().slice(0,300),by:currentUser.uid,at:Date.now()});adminLog('tournament_result','',id,result.slice(0,100));showToast('Turnuva sonucu kaydedildi.');};
+        window.loadAdminRewards=async function(){if(!isAuthorizedAdmin())return; const el=document.getElementById('admin-reward-history'); const s=await db.ref('coin_transactions').limitToLast(30).once('value'); const a=Object.values(s.val()||{}).reverse(); if(el)el.innerHTML='<div class="text-[11px] font-bold text-cyan-300">Son Coin hareketleri</div>'+a.map(x=>`<div class="bg-[#070e1d] border border-sky-400/20 rounded-lg p-2 text-[10px]">${escapeHtml(x.name||x.uid||'Kullanıcı')} • ${x.amount>0?'+':''}${Number(x.amount)||0} Coin • ${escapeHtml(formatDateTimeTR(x.at))}</div>`).join('')||'<p class="text-xs text-sky-300/60">Hareket yok.</p>';};
+        window.adminAdjustCoins=async function(sign){if(!isAuthorizedAdmin())return; const uid=document.getElementById('admin-reward-uid').value.trim(),n=Math.floor(Number(document.getElementById('admin-coin-amount').value)); if(!uid||!Number.isFinite(n)||n<1||n>100000)return showToast('UID ve geçerli Coin miktarı gir.','error'); const delta=sign*n; let balance=0; await db.ref(`coins/${uid}/balance`).transaction(v=>{balance=Math.max(0,(Number(v)||0)+delta);return balance;}); const u=registryUsersData[uid]||{}; await db.ref('coin_transactions').push({uid,name:u.name||uid,amount:delta,by:currentUser.uid,at:Date.now(),balance}); adminLog('coin_adjust',uid,u.name||uid,`${delta>0?'+':''}${delta} Coin`); loadAdminRewards(); showToast('Coin işlemi kaydedildi.');};
+        window.adminAssignBadge=async function(){if(!isAuthorizedAdmin())return; const uid=document.getElementById('admin-reward-uid').value.trim(),badge=document.getElementById('admin-badge-name').value.trim(); if(!uid||!badge)return showToast('UID ve rozet adı gerekli.','error'); await db.ref(`user_badges/${uid}`).push({name:badge,by:currentUser.uid,at:Date.now()}); adminLog('badge_assign',uid,(registryUsersData[uid]||{}).name||uid,badge); showToast('Rozet tanımlandı.');};
+        window.loadAdminSystemState=async function(){if(!isAuthorizedAdmin())return; const s=await db.ref('system_controls').once('value'); const v=s.val()||{}; window.wrtsSystemFlags=v; const el=document.getElementById('admin-system-state'); if(el)el.textContent=`Bakım: ${v.maintenance?'Açık':'Kapalı'} • Salt okunur: ${v.readonly?'Açık':'Kapalı'} • Oyunlar: ${v.gamesDisabled?'Kapalı':'Açık'}`;};
+        window.adminSetSystemFlag=async function(key,value){if(!isAuthorizedAdmin())return; if(!confirm(`${key} ayarı ${value?'açılsın':'kapatılsın'} mı?`))return; await db.ref(`system_controls/${key}`).set(value); adminLog('system_control','',key,String(value)); loadAdminSystemState();};
+        window.adminSendGlobalNotice=async function(){if(!isAuthorizedAdmin())return; const inp=document.getElementById('admin-global-notice'),msg=inp.value.trim();if(!msg)return; await db.ref('global_announcement').set({text:msg,by:getMyData().name,at:Date.now()}); adminLog('global_notice','','',msg.slice(0,120)); inp.value='';showToast('Genel duyuru yayınlandı.');};
+        window.loadAdminSecurity=async function(){if(!isAuthorizedAdmin())return; const [roles,alerts]=await Promise.all([db.ref('admin_roles').once('value'),db.ref('security_alerts').limitToLast(20).once('value')]); const el=document.getElementById('admin-security-list'); if(el)el.innerHTML='<div class="text-[11px] font-bold text-cyan-300">Tanımlı roller / güvenlik olayları</div>'+Object.entries(roles.val()||{}).map(([uid,r])=>`<div class="text-[10px] bg-[#070e1d] rounded-lg p-2">${escapeHtml(uid)} • ${escapeHtml(r.role||'')}</div>`).join('')+Object.values(alerts.val()||{}).reverse().map(a=>`<div class="text-[10px] bg-amber-950/40 rounded-lg p-2">${escapeHtml(a.type||'Güvenlik olayı')} • ${escapeHtml(a.detail||'')}</div>`).join('');};
+        window.adminSetRole=async function(){if(!isAuthorizedAdmin())return; const uid=document.getElementById('admin-role-uid').value.trim(),role=document.getElementById('admin-role-value').value;if(!uid)return showToast('UID gerekli.','error');if(uid===currentUser.uid)return showToast('Kendi rolünü buradan değiştiremezsin.','error');if(role==='none')await db.ref(`admin_roles/${uid}`).remove();else await db.ref(`admin_roles/${uid}`).set({role,by:currentUser.uid,at:Date.now()});adminLog('role_change',uid,uid,role);loadAdminSecurity();};
+        window.loadRewardsPanel=async function(){if(!currentUser)return; const [c,b]=await Promise.all([db.ref(`coins/${currentUser.uid}/balance`).once('value'),db.ref(`user_badges/${currentUser.uid}`).once('value')]); const el=document.getElementById('my-rewards-content'); if(el)el.innerHTML=`<div class="bg-[#070e1d] rounded-xl p-3 text-center"><div class="text-2xl">🪙</div><b class="text-2xl text-amber-300">${Number(c.val())||0}</b><div>Coin bakiyesi</div></div><div class="font-bold text-cyan-300">Rozetlerim</div>`+Object.values(b.val()||{}).map(x=>`<span class="inline-block bg-amber-500/20 border border-amber-400/40 rounded-full px-2 py-1 mr-1">🏅 ${escapeHtml(x.name||'Rozet')}</span>`).join('');};
+        window.adminFreezeUser=async function(uid,encName){if(!isAuthorizedAdmin())return;const name=decodeURIComponent(encName||'Kullanıcı');const r=await adminAskDuration(`${name} hesabını dondur`,'Yönetici kararı ile geçici dondurma.');if(!r)return;await db.ref(`user_frozen/${uid}`).set({active:true,until:r.ms?Date.now()+r.ms:0,reason:r.reason,by:currentUser.uid,at:Date.now()});adminLog('freeze',uid,name,r.label);loadAdminUsersList();};
+        window.adminUnfreezeUser=async function(uid,encName){if(!isAuthorizedAdmin())return;await db.ref(`user_frozen/${uid}`).remove();adminLog('unfreeze',uid,decodeURIComponent(encName||''),'Hesap dondurması kaldırıldı');showToast('Hesap dondurması kaldırıldı.');};
+        window.adminUserNote=async function(uid,encName){if(!isAuthorizedAdmin())return;const note=prompt('Yönetici notu:');if(!note||!note.trim())return;await db.ref(`admin_user_notes/${uid}`).push({text:note.trim().slice(0,500),by:currentUser.uid,at:Date.now()});adminLog('user_note',uid,decodeURIComponent(encName||''),note.slice(0,100));showToast('Not kaydedildi.');};
 
         // ==================== YÖNETİCİ PANELİ: SEKMELER ====================
         function renderAdminTabs() {
@@ -1359,7 +1394,12 @@
                 rooms: renderAdminRooms,
                 words: renderAdminWords,
                 stats: loadAdminStats,
-                logs: loadAdminLogs
+                logs: loadAdminLogs,
+                live: loadAdminLive,
+                tournaments: loadAdminTournaments,
+                rewards: loadAdminRewards,
+                system: loadAdminSystemState,
+                security: loadAdminSecurity
             };
             if (loaders[adminActiveTab]) loaders[adminActiveTab]();
         };
@@ -1453,6 +1493,9 @@
                                 ? `<button type="button" onclick="adminToggleMuteUser('${eUid}', '${safeName}', false)" class="bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-200 border border-emerald-400/40 px-2 py-1 rounded-lg text-[10px] font-bold">🔊 Susturmayı Kaldır</button>`
                                 : `<button type="button" onclick="adminToggleMuteUser('${eUid}', '${safeName}', true)" class="bg-orange-700/70 hover:bg-orange-600 text-white px-2 py-1 rounded-lg text-[10px] font-bold">🔇 Sustur</button>`}
                             <button type="button" onclick="adminToggleUserDetail('${eUid}')" class="bg-sky-900/70 hover:bg-sky-800 text-cyan-200 border border-sky-400/30 px-2 py-1 rounded-lg text-[10px] font-bold">ℹ️ Detay</button>
+                            <button type="button" onclick="adminFreezeUser('${eUid}', '${safeName}')" class="bg-orange-700/60 text-orange-100 px-2 py-1 rounded-lg text-[10px] font-bold">❄️ Dondur</button>
+                            <button type="button" onclick="adminUnfreezeUser('${eUid}', '${safeName}')" class="bg-emerald-700/60 text-emerald-100 px-2 py-1 rounded-lg text-[10px] font-bold">🔥 Dondurmayı Kaldır</button>
+                            <button type="button" onclick="adminUserNote('${eUid}', '${safeName}')" class="bg-indigo-700/60 text-indigo-100 px-2 py-1 rounded-lg text-[10px] font-bold">📝 Not</button>
                         </div>
                         <div id="admin-detail-${eUid}" class="hidden bg-[#0b162b] border border-sky-400/20 rounded-xl p-2 text-[11px] text-sky-100 space-y-1"></div>`
                         : '<span class="text-[10px] text-amber-300/80 font-semibold">👑 Yönetici Hesabı (Siz)</span>'}
@@ -1530,10 +1573,12 @@
             const box = document.getElementById(`admin-detail-${uid}`);
             if (!box) return;
             box.innerHTML = '<p class="text-sky-300/60">Yükleniyor...</p>';
-            const [lgSnap, msgSnap, warnSnap] = await Promise.all([
+            const [lgSnap, msgSnap, warnSnap, sysWarnSnap, noteSnap] = await Promise.all([
                 db.ref(`leagues/${uid}`).once('value'),
                 db.ref(`stats/${uid}/msgs`).once('value'),
-                db.ref(`bot_warnings/${uid}`).once('value')
+                db.ref(`bot_warnings/${uid}`).once('value'),
+                db.ref(`system_warnings/${uid}`).limitToLast(10).once('value'),
+                db.ref(`admin_user_notes/${uid}`).limitToLast(10).once('value')
             ]);
             const st = activeUsersData[uid] || {};
             const reg = registryUsersData[uid] || {};
@@ -1547,6 +1592,10 @@
                 <div>Lig: <b>${tier.icon} ${tier.name} • ${tier.lp} LP</b></div>
                 <div>Toplam mesaj: <b>${Number(msgSnap.val()) || 0}</b></div>
                 <div>Bot uyarısı: <b>${Number(warnSnap.val()) || 0}/3</b></div>
+                <div class="pt-1 font-bold text-amber-300">Son sistem uyarıları</div>
+                ${(Object.values(sysWarnSnap.val() || {}).slice(-5).map(w => `<div class="text-[10px] text-amber-100/80">${escapeHtml(w.text || '')} • ${escapeHtml(formatDateTimeTR(w.at))}</div>`).join('')) || '<div class="text-[10px] text-sky-300/50">Uyarı yok.</div>'}
+                <div class="pt-1 font-bold text-cyan-300">Yönetici notları</div>
+                ${(Object.values(noteSnap.val() || {}).slice(-5).map(n => `<div class="text-[10px] text-sky-100/80">${escapeHtml(n.text || '')} • ${escapeHtml(formatDateTimeTR(n.at))}</div>`).join('')) || '<div class="text-[10px] text-sky-300/50">Not yok.</div>'}
                 <div>Bulunduğu oda: <b>${escapeHtml(getRoomLabel(st.roomId || reg.roomId || 'genel', st.roomName || reg.roomName || ''))}</b></div>
                 <div class="break-all text-[10px] text-sky-300/60">UID: ${eUid}</div>
                 <div class="flex gap-1.5 pt-1">
@@ -3475,6 +3524,7 @@ window.acknowledgeSystemWarning = function() {
                             roomName: roomLabel,
                             lastSeen: firebase.database.ServerValue.TIMESTAMP
                         });
+                        db.ref('users_registry/' + user.uid).child('createdAt').transaction(v => v || Date.now());
                         db.ref('users_registry/' + user.uid).update({
                             name: md.name,
                             avatar: md.avatar,
@@ -3487,6 +3537,9 @@ window.acknowledgeSystemWarning = function() {
                 });
 
                 db.ref('status').on('value', snap => { activeUsersData = snap.val() || {}; updateUsersUI(); });
+                db.ref(`user_frozen/${user.uid}`).on('value', snap => { window.myFrozenState = snap.val() || null; if (window.myFrozenState && window.myFrozenState.active && window.myFrozenState.until && window.myFrozenState.until < Date.now()) { db.ref(`user_frozen/${user.uid}`).remove(); window.myFrozenState = null; } const frozen = !!(window.myFrozenState && window.myFrozenState.active); const screen = document.getElementById('banned-screen'); const reason = document.getElementById('banned-reason-text'); if (screen && frozen && !isAuthorizedAdmin()) { if (reason) reason.textContent = 'Hesabınız geçici olarak donduruldu. ' + (window.myFrozenState.reason || '') + (window.myFrozenState.until ? ' Kalan süre: ' + formatRemaining(window.myFrozenState.until - Date.now()) : ''); screen.classList.remove('hidden'); screen.classList.add('flex'); } else if (screen && !isBanActive(adminBansCache[user.uid])) { screen.classList.add('hidden'); screen.classList.remove('flex'); } });
+                db.ref('system_controls').on('value', snap => { window.wrtsSystemFlags = snap.val() || {}; });
+                db.ref('global_announcement').on('value', snap => { const a=snap.val(); if(a && a.at && a.at > (window.lastGlobalNoticeAt||0)){ window.lastGlobalNoticeAt=a.at; showToast('📢 '+a.text); } });
                 db.ref('users_registry').on('value', snap => { registryUsersData = snap.val() || {}; updateUsersUI(); });
                 db.ref('leagues').on('value', snap => { leagueDataMap = snap.val() || {}; updateUsersUI(); });
                 db.ref(`friends/${user.uid}`).on('value', snap => { myFriends = snap.val() || {}; updateUsersUI(); });
@@ -4126,7 +4179,6 @@ window.acknowledgeSystemWarning = function() {
             roomRef.once('value', () => { isInitialLoad = false; });
             roomRef.on('child_added', snap => {
                 const d = snap.val() || {};
-                if (d.uid && wrtsBlockedCache && wrtsBlockedCache[d.uid]) return;
                 const wasNearBottom = isNearBottom(messagesDiv);
                 const isOther = !!(currentUser && d.uid && d.uid !== currentUser.uid);
 
@@ -6294,6 +6346,7 @@ window.acknowledgeSystemWarning = function() {
         let secretNumber = 25, guessTries = 0, guessOver = false;
 
         window.initGames = function() {
+            if (window.wrtsSystemFlags && window.wrtsSystemFlags.gamesDisabled && !isAuthorizedAdmin()) { showToast('Oyunlar yönetim tarafından geçici olarak kapatıldı.','error'); return; }
             if (chessRef) chessRef.off();
             chessRef = db.ref(`games/${currentRoom}/chess`);
             chessRef.on('value', snap => {
@@ -6347,7 +6400,7 @@ window.acknowledgeSystemWarning = function() {
         };
 
         window.switchGameTab = function(tab) {
-            ['chess', 'xox', 'battleship', 'guess'].forEach(t => {
+            ['chess', 'xox', 'battleship', 'guess', 'gartic'].forEach(t => {
                 document.getElementById(`game-panel-${t}`).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`tab-${t}`);
                 btn.className = t === tab
@@ -6385,7 +6438,6 @@ window.acknowledgeSystemWarning = function() {
                 bsOver = true;
                 document.getElementById('bs-status').textContent = "🏆 Tebrikler! Tüm gemileri batırdın! (+50 LP)";
                 awardLeagueLP(50, 'Amiral Battı Galibiyeti');
-                changeWrtsCoins(20, 'Amiral Battı galibiyeti');
             } else if (bsTries <= 0) {
                 bsOver = true;
                 document.getElementById('bs-status').textContent = "💀 Hakkın bitti! Kaybettin.";
@@ -6414,143 +6466,10 @@ window.acknowledgeSystemWarning = function() {
                 document.getElementById('guess-status').textContent = `🎉 Tebrikler! ${guessTries}. denemede buldun! (+25 LP)`;
                 document.getElementById('guess-hint').textContent = `Doğru sayı: ${secretNumber}`;
                 awardLeagueLP(25, 'Sayı Tahmin Galibiyeti');
-                changeWrtsCoins(10, 'Sayı tahmin galibiyeti');
             } else {
                 document.getElementById('guess-hint').textContent = val < secretNumber ? "⬆️ Daha YÜKSEK bir sayı dene!" : "⬇️ Daha DÜŞÜK bir sayı dene!";
             }
         };
-
-        // ==================== WRTS EK ÖZELLİKLERİ ====================
-        let wrtsBlockedCache = {};
-        let wrtsGarticCode = null, wrtsGarticDrawing = false, wrtsGarticLastPoint = null;
-        let wrtsGarticStrokeRef = null, wrtsGarticGuessRef = null, wrtsGarticRoomRef = null;
-
-        window.showExtraGamePanel = function(which) {
-            ['tournaments','gartic','rewards'].forEach(k => document.getElementById('extra-panel-'+k)?.classList.toggle('hidden', k !== which));
-            if (which === 'tournaments') loadWrtsTournaments();
-            if (which === 'rewards') loadWrtsRewards();
-            if (which === 'gartic') initGarticCanvas();
-        };
-
-        // WrtS Coin: LP sisteminden ayrı, Firebase transaction ile güvenli bakiye güncellemesi.
-        function changeWrtsCoins(delta, reason) {
-            if (!currentUser || !Number.isFinite(delta) || delta === 0) return Promise.resolve();
-            const ref = db.ref(`wrts_coins/${currentUser.uid}`);
-            return ref.transaction(v => {
-                const cur = (v && typeof v.balance === 'number') ? v.balance : 0;
-                const next = Math.max(0, cur + Math.trunc(delta));
-                return { balance: next, updatedAt: Date.now() };
-            }).then(result => {
-                if (result.committed && delta > 0) db.ref(`wrts_coin_history/${currentUser.uid}`).push({ amount: Math.trunc(delta), reason: String(reason || 'Ödül').slice(0,80), at: Date.now() });
-                return result;
-            });
-        }
-        window.loadWrtsRewards = function() {
-            if (!currentUser) return;
-            db.ref(`wrts_coins/${currentUser.uid}/balance`).on('value', s => { const el=document.getElementById('wrts-coin-balance'); if(el) el.textContent=`${Number(s.val()||0)} 🪙`; });
-            db.ref(`wrts_coin_history/${currentUser.uid}`).limitToLast(8).on('value', s => {
-                const el=document.getElementById('wrts-reward-history'); if(!el)return;
-                const rows=[]; s.forEach(c=>rows.unshift(c.val()));
-                el.innerHTML=rows.length?rows.map(r=>`<div class="border-b border-sky-400/10 py-1">+${Number(r.amount)||0} 🪙 — ${escapeHtml(r.reason||'Ödül')}</div>`).join(''):'Henüz ödül kazanmadın.';
-            });
-        };
-
-        // Turnuvalar: gerçek zamanlı liste, kayıt/ayrılma ve ev sahibi sonuçlandırması.
-        window.createWrtsTournament = async function() {
-            if(!currentUser) return showToast('Önce giriş yapmalısın.','error');
-            const name=(document.getElementById('tournament-name')?.value||'').trim();
-            const game=document.getElementById('tournament-game')?.value||'Serbest';
-            if(name.length<3) return showToast('Turnuva adı en az 3 karakter olmalı.','error');
-            const md=getMyData();
-            const ref=db.ref('wrts_tournaments').push();
-            await ref.set({name,game,hostUid:currentUser.uid,hostName:md.name,players:{[currentUser.uid]:{name:md.name,joinedAt:Date.now()}},status:'open',createdAt:Date.now(),maxPlayers:16});
-            document.getElementById('tournament-name').value='';
-            showToast('Turnuva oluşturuldu!'); loadWrtsTournaments();
-        };
-        window.loadWrtsTournaments = function() {
-            if(!currentUser)return;
-            db.ref('wrts_tournaments').orderByChild('createdAt').limitToLast(30).on('value', snap=>{
-                const el=document.getElementById('tournament-list'); if(!el)return;
-                const rows=[]; snap.forEach(c=>rows.unshift({id:c.key,...(c.val()||{})}));
-                el.innerHTML=rows.length?rows.map(t=>{
-                    const players=t.players||{}, joined=!!players[currentUser.uid], count=Object.keys(players).length;
-                    const safeId=escapeHtml(t.id);
-                    const action=t.status==='open'?(joined?'Katıldın':'Katıl'):'Tamamlandı';
-                    return `<div class="bg-[#070e1d] border border-sky-400/20 rounded-lg p-2 space-y-1"><div class="flex justify-between gap-2"><b class="text-cyan-200">${escapeHtml(t.name||'Turnuva')}</b><span class="text-[9px] text-amber-300">${escapeHtml(t.game||'Serbest')}</span></div><div class="text-[9px] text-sky-300/70">Düzenleyen: ${escapeHtml(t.hostName||'Kullanıcı')} · ${count}/${t.maxPlayers||16} oyuncu · ${t.status==='open'?'Kayıt açık':'Sonuçlandı'}</div><div class="flex gap-1"><button type="button" ${t.status!=='open'?'disabled':''} onclick="toggleWrtsTournamentJoin('${safeId}',${joined?'false':'true'})" class="flex-1 ${joined?'bg-emerald-900/60':'bg-sky-700/70'} rounded-md py-1 text-[10px] font-bold">${joined?'Ayrıl':'Katıl'}</button>${t.hostUid===currentUser.uid&&t.status==='open'?`<button type="button" onclick="finishWrtsTournament('${safeId}')" class="bg-amber-700/70 rounded-md px-2 py-1 text-[10px] font-bold">Bitir</button>`:''}</div></div>`;
-                }).join(''):'Henüz turnuva yok. İlk turnuvayı sen oluştur!';
-            });
-        };
-        window.toggleWrtsTournamentJoin = async function(id, join) {
-            if(!currentUser)return;
-            const ref=db.ref(`wrts_tournaments/${id}`), snap=await ref.once('value'), t=snap.val();
-            if(!t||t.status!=='open')return showToast('Bu turnuva artık açık değil.','error');
-            const players=t.players||{};
-            if(join){ if(Object.keys(players).length >= (t.maxPlayers||16))return showToast('Turnuva dolu.','error'); const md=getMyData(); await ref.child(`players/${currentUser.uid}`).set({name:md.name,joinedAt:Date.now()}); }
-            else await ref.child(`players/${currentUser.uid}`).remove();
-            loadWrtsTournaments();
-        };
-        window.finishWrtsTournament = async function(id) {
-            const ref=db.ref(`wrts_tournaments/${id}`), snap=await ref.once('value'), t=snap.val();
-            if(!t||t.hostUid!==currentUser?.uid||t.status!=='open')return;
-            const ids=Object.keys(t.players||{}); if(ids.length<2)return showToast('Sonuçlandırmak için en az 2 oyuncu gerekli.','error');
-            const winner=prompt('Kazanan oyuncunun UID değerini gir:'); if(!winner||!t.players[winner])return showToast('Geçerli bir katılımcı UID girilmedi.','error');
-            await ref.update({status:'finished',winnerUid:winner,winnerName:t.players[winner].name||'Kazanan',finishedAt:Date.now()});
-            await db.ref(`wrts_coins/${winner}`).transaction(v=>({balance:Math.max(0,Number(v?.balance)||0)+100,updatedAt:Date.now()}));
-            await db.ref(`wrts_coin_history/${winner}`).push({amount:100,reason:`${t.name} turnuva birinciliği`,at:Date.now()});
-            showToast('Turnuva sonuçlandı. Kazanana 100 coin verildi!');
-        };
-
-        // Engelleme: kullanıcı UID ile engellenir; engellenen kişilerin genel sohbet mesajları gizlenir.
-        function startWrtsBlockWatcher() {
-            if(!currentUser)return;
-            db.ref(`wrts_blocks/${currentUser.uid}`).on('value',snap=>{wrtsBlockedCache=snap.val()||{};renderWrtsBlockedUsers();});
-        }
-        function renderWrtsBlockedUsers(){
-            const el=document.getElementById('blocked-users-list'); if(!el)return;
-            const entries=Object.entries(wrtsBlockedCache||{});
-            el.innerHTML=entries.length?entries.map(([uid,v])=>`<div class="flex items-center justify-between gap-2 py-1"><span class="truncate">${escapeHtml(v.name||uid)}</span><button type="button" onclick="unblockWrtsUser('${escapeHtml(uid)}')" class="text-emerald-300 font-bold">Engeli kaldır</button></div>`).join(''):'Engellenen kullanıcı yok.';
-        }
-        window.blockWrtsUserFromInput=async function(){
-            const inp=document.getElementById('block-user-uid'), uid=(inp?.value||'').trim();
-            if(!currentUser||!uid||uid===currentUser.uid)return showToast('Geçerli bir kullanıcı UID gir.','error');
-            const snap=await db.ref(`users_registry/${uid}`).once('value');
-            const user=snap.val()||{}; const name=user.name||user.isim||uid;
-            await db.ref(`wrts_blocks/${currentUser.uid}/${uid}`).set({name,at:Date.now()});
-            if(inp)inp.value=''; showToast(`${name} engellendi.`);
-        };
-        window.unblockWrtsUser=async function(uid){if(!currentUser)return;await db.ref(`wrts_blocks/${currentUser.uid}/${uid}`).remove();showToast('Engel kaldırıldı.');};
-
-        // Gartic Phone temel çok oyunculu çizim/tahmin odası.
-        function initGarticCanvas(){
-            const c=document.getElementById('gartic-canvas'); if(!c||c.dataset.ready)return; c.dataset.ready='1';
-            const ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);ctx.lineWidth=5;ctx.lineCap='round';ctx.strokeStyle='#111827';
-            const point=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};};
-            c.addEventListener('pointerdown',e=>{if(!wrtsGarticCode)return;wrtsGarticDrawing=true;wrtsGarticLastPoint=point(e);c.setPointerCapture(e.pointerId);});
-            c.addEventListener('pointermove',e=>{if(!wrtsGarticDrawing||!wrtsGarticCode)return;const p=point(e),a=wrtsGarticLastPoint;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(p.x,p.y);ctx.stroke();wrtsGarticStrokeRef?.push({x1:a.x/c.width,y1:a.y/c.height,x2:p.x/c.width,y2:p.y/c.height,color:'#111827',width:5,uid:currentUser.uid});wrtsGarticLastPoint=p;});
-            ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>c.addEventListener(ev,()=>{wrtsGarticDrawing=false;wrtsGarticLastPoint=null;}));
-        }
-        window.createGarticRoom=async function(){
-            if(!currentUser)return; const code=Math.random().toString(36).slice(2,8).toUpperCase();
-            await db.ref(`gartic_rooms/${code}`).set({hostUid:currentUser.uid,createdAt:Date.now(),players:{[currentUser.uid]:getMyData().name},status:'drawing'});
-            const input=document.getElementById('gartic-room-code');if(input)input.value=code;connectGarticRoom(code);
-        };
-        window.joinGarticRoom=async function(){const code=(document.getElementById('gartic-room-code')?.value||'').trim().toUpperCase();if(!/^[A-Z0-9]{4,16}$/.test(code))return showToast('Geçerli oda kodu gir.','error');const snap=await db.ref(`gartic_rooms/${code}`).once('value');if(!snap.exists())return showToast('Oda bulunamadı.','error');await db.ref(`gartic_rooms/${code}/players/${currentUser.uid}`).set(getMyData().name);connectGarticRoom(code);};
-        function connectGarticRoom(code){
-            if(wrtsGarticRoomRef)wrtsGarticRoomRef.off(); if(wrtsGarticStrokeRef)wrtsGarticStrokeRef.off(); if(wrtsGarticGuessRef)wrtsGarticGuessRef.off();
-            wrtsGarticCode=code;wrtsGarticRoomRef=db.ref(`gartic_rooms/${code}`);wrtsGarticStrokeRef=db.ref(`gartic_rooms/${code}/strokes`);wrtsGarticGuessRef=db.ref(`gartic_rooms/${code}/guesses`);
-            document.getElementById('gartic-room-status').textContent=`Oda: ${code} · Aynı kodu arkadaşlarınla paylaş.`;
-            const c=document.getElementById('gartic-canvas'),ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
-            wrtsGarticStrokeRef.on('child_added',s=>{const d=s.val();if(!d||d.uid===currentUser.uid)return;ctx.strokeStyle=d.color||'#111827';ctx.lineWidth=d.width||5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(d.x1*c.width,d.y1*c.height);ctx.lineTo(d.x2*c.width,d.y2*c.height);ctx.stroke();});
-            wrtsGarticRoomRef.child('players').on('value',s=>{const el=document.getElementById('gartic-players');if(el)el.textContent='Oyuncular: '+Object.values(s.val()||{}).join(', ');});
-            wrtsGarticGuessRef.limitToLast(20).on('value',s=>{const el=document.getElementById('gartic-guesses');if(!el)return;const rows=[];s.forEach(c=>rows.push(c.val()));el.innerHTML=rows.map(v=>`<div><b>${escapeHtml(v.name||'Oyuncu')}:</b> ${escapeHtml(v.text||'')}</div>`).join('')||'Henüz tahmin yok.';el.scrollTop=el.scrollHeight;});
-        }
-        window.clearGarticCanvas=function(){const c=document.getElementById('gartic-canvas');if(!c)return;c.getContext('2d').fillStyle='#fff';c.getContext('2d').fillRect(0,0,c.width,c.height);if(wrtsGarticCode)wrtsGarticStrokeRef?.remove();};
-        window.sendGarticGuess=function(){const inp=document.getElementById('gartic-guess'),text=(inp?.value||'').trim();if(!wrtsGarticCode||!text)return;wrtsGarticGuessRef.push({uid:currentUser.uid,name:getMyData().name,text:text.slice(0,100),at:Date.now()});inp.value='';};
-
-        // Oturum açıldığında engel listesini dinlemeye başla.
-        const wrtsOriginalAuthInitMarker = true;
-        auth.onAuthStateChanged(user => { if(user) setTimeout(startWrtsBlockWatcher, 0); else wrtsBlockedCache={}; });
-
     </script>
 </body>
 </html>
