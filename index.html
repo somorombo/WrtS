@@ -261,6 +261,13 @@
                 <span class="text-base sm:text-lg"></span>
                 <span class="font-black text-base sm:text-lg tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-200 to-cyan-400 drop-shadow">WrtS</span>
             </div>
+            <div id="top-rooms-bar" class="header-room-strip flex items-center min-w-0 overflow-hidden">
+                <div class="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
+                    <div id="top-rooms-list" class="flex items-center gap-1 shrink-0"></div>
+                    <button type="button" onclick="openModal('room-modal')" class="header-add-room shrink-0" title="Yeni Oda Kur">+ Oda</button>
+                </div>
+            </div>
+
             <button type="button" id="room-settings-btn" onclick="openRoomRolesModal()" class="hidden bg-sky-500/20 text-sky-300 border border-sky-400/35 w-7 h-7 rounded-xl flex items-center justify-center text-xs shrink-0" title="Oda Moderasyonu">🛡️</button>
         </div>
 
@@ -279,21 +286,7 @@
                 <span id="req-badge" class="hidden absolute -top-1 -right-1 w-3.5 h-3.5 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">!</span>
             </button>
 
-            <button type="button" onclick="openMyProfile()" class="relative p-0.5 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-400 shadow-md hover:scale-105 transition shrink-0" title="Profilim & Ayarlar">
-                <img id="header-avatar" src="" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border-2 border-[#0b132b]">
-            </button>
-        </div>
-    </header>
-
-    <!-- YÖNETİCİ İÇİN BAKIM UYARI BANDI -->
-    <div id="admin-maintenance-banner" class="hidden bg-amber-500/95 text-slate-950 px-3 py-1 text-center text-[11px] font-black shrink-0 z-20">
-        🛠️ SİSTEM BAKIM MODU AKTİF (Yalnızca yönetici erişebiliyor)
-    </div>
-
-    <!-- ÜSTTE ODALAR ŞERİDİ -->
-    <div id="top-rooms-bar" class="winter-glass border-b border-sky-400/20 px-3 py-1.5 shrink-0 z-20 shadow-sm">
-        <div class="max-w-4xl mx-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <span class="text-[10px] font-bold text-sky-300/70 uppercase tracking-wider shrink-0 mr-0.5">Odalar:</span>
+            <button type="button" onclick="openMyProfile()" class="relative p-0.5 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-400 shadow-md hover:scale-105 transition shrink-0" titbold text-sky-300/70 uppercase tracking-wider shrink-0 mr-0.5">Odalar:</span>
             <div id="top-rooms-list" class="flex items-center gap-1.5 shrink-0"></div>
             <button type="button" onclick="openModal('room-modal')" class="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/40 px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 transition" title="Yeni Oda Kur">
                 + Oda
@@ -7444,6 +7437,19 @@ input:focus,textarea:focus,select:focus{border-color:rgba(103,199,194,.7)!import
 @media(min-width:700px){#messages{padding:26px 22px!important}#main-footer{padding:14px 18px!important}#admin-panel-modal>div,#wrts-market-modal>div{border-radius:22px!important;max-height:90vh!important}}
 @media(max-width:600px){#main-header{gap:6px!important;padding:9px 10px!important}#main-header .text-base{font-size:14px!important}#top-rooms-bar{padding:8px 9px!important}#messages{padding:14px 10px 18px!important}.message-row>div{max-width:88%!important}#main-footer{padding:9px 9px calc(9px + env(safe-area-inset-bottom))!important}#msg-input{min-width:0;font-size:14px!important}#admin-panel-modal,#wrts-market-modal{align-items:flex-end!important;padding:0!important}#admin-panel-modal>div,#wrts-market-modal>div{width:100%!important;max-width:none!important;max-height:94dvh!important;border-radius:22px 22px 0 0!important;padding:16px 12px calc(18px + env(safe-area-inset-bottom))!important}#menu-drawer-modal{align-items:flex-end!important;padding:0!important}#menu-drawer-modal>div{width:100%!important;max-width:none!important;max-height:90dvh!important;border-radius:22px 22px 0 0!important;padding:16px 12px calc(18px + env(safe-area-inset-bottom))!important}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+
+
+<style id="wrts-header-room-layout">
+#main-header{min-height:62px!important;overflow:visible!important}
+#main-header>div:first-child{flex:1 1 auto!important;min-width:0!important;gap:10px!important}
+#top-rooms-bar.header-room-strip{display:block!important;flex:1 1 auto!important;min-width:0!important;max-width:min(48vw,520px)!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+#top-rooms-bar.header-room-strip>div{max-width:none!important;margin:0!important;gap:5px!important}
+#top-rooms-list{gap:5px!important;min-width:0!important}
+#top-rooms-list button{font-size:11px!important;line-height:1.2!important;padding:7px 10px!important;border-radius:999px!important;white-space:nowrap!important}
+#top-rooms-bar .header-add-room{background:rgba(34,211,238,.13)!important;border:1px solid rgba(34,211,238,.35)!important;color:#8be9f3!important;border-radius:999px!important;padding:7px 9px!important;font-size:11px!important;font-weight:800!important}
+@media(max-width:600px){#main-header{gap:5px!important;padding:8px 8px!important}#main-header>div:first-child{gap:7px!important}#main-header>div:first-child>div:nth-child(2){gap:3px!important}#top-rooms-bar.header-room-strip{max-width:42vw!important}#top-rooms-list button{font-size:10px!important;padding:7px 8px!important}#top-rooms-bar .header-add-room{font-size:10px!important;padding:7px 8px!important}#main-header>div:last-child{gap:4px!important}}
+@media(max-width:390px){#top-rooms-bar.header-room-strip{max-width:35vw!important}#top-rooms-list button{padding:6px 7px!important;font-size:9px!important}#top-rooms-bar .header-add-room{padding:6px 7px!important}}
 </style>
 
 </body>
