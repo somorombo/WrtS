@@ -405,6 +405,7 @@
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('tournaments-modal'); loadPublicTournaments();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🏆</span> Turnuvalar</button>
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('leaderboard-modal'); loadLeaderboard();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🏅</span> Lig Tablosu</button>
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('rewards-modal'); loadRewardsPanel();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🎁</span> Ödüller</button>
+                <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('wrts-market-modal'); loadWrtsMarket();" class="bg-[#070e1d] hover:bg-amber-900/30 border border-amber-400/30 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🛍️</span> WrtS Market</button>
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('stats-modal'); loadStats();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>📊</span> Lig & İstatistik</button>
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openMyProfile();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>⚙️</span> Ayarlarım</button>
                 <!-- SADECE YETKİLİ YÖNETİCİ HESABINDA GÖRÜNÜR -->
@@ -602,6 +603,7 @@
 
     <div id="tournaments-modal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4"><div class="winter-card border border-amber-400/40 rounded-3xl p-5 w-full max-w-sm space-y-3"><div class="flex justify-between items-center"><h3 class="font-bold text-amber-300">🏆 Turnuvalar</h3><button type="button" onclick="closeModal('tournaments-modal')">✕</button></div><div id="public-tournaments-list" class="space-y-2"></div></div></div>
     <div id="rewards-modal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4"><div class="winter-card border border-amber-400/40 rounded-3xl p-5 w-full max-w-sm space-y-3"><div class="flex justify-between items-center"><h3 class="font-bold text-amber-300">🎁 Ödüllerim</h3><button type="button" onclick="closeModal('rewards-modal')">✕</button></div><div id="my-rewards-content" class="space-y-2 text-xs"></div></div></div>
+    <div id="wrts-market-modal" class="fixed inset-0 bg-black/90 z-[55] hidden items-center justify-center p-3"><div class="winter-card border border-amber-400/40 rounded-3xl p-4 sm:p-5 w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-3"><div class="flex justify-between items-center"><div><h3 class="font-black text-amber-300">🛍️ WrtS Market</h3><p class="text-[10px] text-sky-200/60">Coin biriktir, tarzını oluştur.</p></div><button type="button" onclick="closeModal('wrts-market-modal')" class="text-sky-200 font-bold">✕</button></div><div id="market-balance" class="bg-[#070e1d] border border-amber-400/20 rounded-xl p-3 text-center text-sm">🪙 Bakiye yükleniyor...</div><div class="flex gap-2"><button type="button" onclick="showMarketTab('all')" id="market-tab-all" class="bg-amber-500/20 border border-amber-400/50 text-amber-200 rounded-lg px-3 py-2 text-xs font-bold">Ürünler</button><button type="button" onclick="showMarketTab('inventory')" id="market-tab-inventory" class="bg-[#070e1d] border border-sky-400/20 rounded-lg px-3 py-2 text-xs font-bold">Envanterim</button></div><div id="wrts-market-items" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div><p class="text-[10px] text-sky-200/50">Satın aldığın ürünler hesabına kaydedilir. Kozmetik ürünleri envanterinden kuşanabilirsin.</p></div></div>
 
     <!-- DUYURU MODALI -->
     <div id="announcement-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
@@ -1634,9 +1636,13 @@
         };
         window.joinTournament=async function(id){
             if(!currentUser)return;
-            await db.ref(`tournaments/${id}/participants/${currentUser.uid}`).set({uid:currentUser.uid,name:getMyData().name,at:Date.now()});
-            showToast('Turnuvaya katıldın.');
-            loadPublicTournaments();
+            const tRef=db.ref(`tournaments/${id}`), ts=await tRef.once('value'), tournament=ts.val();
+            if(!tournament || tournament.status==='cancelled')return showToast('Bu turnuvaya katılamazsın.','error');
+            const pRef=db.ref(`tournaments/${id}/participants/${currentUser.uid}`), existing=await pRef.once('value');
+            if(existing.exists())return showToast('Bu turnuvaya zaten katılmışsın.','error');
+            await pRef.set({uid:currentUser.uid,name:getMyData().name,at:Date.now()});
+            await awardWrtSCoins(50,'Turnuva katılımı',`tournament_join_${id}`);
+            showToast('Turnuvaya katıldın.'); loadPublicTournaments();
         };
 
         // ==================== EK YÖNETİM MODÜLLERİ ====================
@@ -1675,7 +1681,26 @@
             }
         };
         window.adminTournamentParticipants=async function(id){if(!isAuthorizedAdmin())return; const s=await db.ref(`tournaments/${id}/participants`).once('value'); const p=s.val()||{}; const rows=Object.entries(p); if(!rows.length)return showToast('Katılımcı yok.','error'); const choice=prompt('Katılımcılar: '+rows.map(([uid,x])=>uid+': '+(x.name||'Kullanıcı')).join(' | ')+' — Çıkarmak için UID gir:'); if(choice && p[choice]){await db.ref(`tournaments/${id}/participants/${choice}`).remove();adminLog('tournament_kick',choice,p[choice].name||choice,id);loadAdminTournaments();}};
-        window.adminTournamentResult=async function(id){if(!isAuthorizedAdmin())return;const result=prompt('Maç sonucu / tur notu:');if(!result||!result.trim())return;await db.ref(`tournaments/${id}/matches`).push({result:result.trim().slice(0,300),by:currentUser.uid,at:Date.now()});adminLog('tournament_result','',id,result.slice(0,100));showToast('Turnuva sonucu kaydedildi.');};
+        window.adminTournamentResult=async function(id){
+            if(!isAuthorizedAdmin())return;
+            const uid=prompt('Derece alan katılımcının UID bilgisini gir (sadece sonuç notu için boş bırak):');
+            if(uid===null)return;
+            if(uid.trim()){
+                const place=Number(prompt('Dereceyi gir: 1, 2 veya 3'));
+                const prizes={1:500,2:250,3:150}; if(!prizes[place])return showToast('Derece 1, 2 veya 3 olmalı.','error');
+                const participant=await db.ref(`tournaments/${id}/participants/${uid.trim()}`).once('value');
+                if(!participant.exists())return showToast('Bu UID turnuvanın katılımcısı değil.','error');
+                const awardRef=db.ref(`tournaments/${id}/coinPrizes/${uid.trim()}`), already=await awardRef.once('value');
+                if(already.exists())return showToast('Bu katılımcıya bu turnuvada zaten derece ödülü verilmiş.','error');
+                await awardRef.set({place,amount:prizes[place],by:currentUser.uid,at:Date.now()});
+                await awardWrtSCoins(prizes[place],`Turnuva ${place}.lüğü`,`tournament_place_${id}_${uid.trim()}`);
+                await db.ref(`tournaments/${id}/matches`).push({result:`${participant.val().name||uid.trim()} - ${place}. sıra`,by:currentUser.uid,at:Date.now()});
+                adminLog('tournament_prize',uid.trim(),participant.val().name||uid.trim(),`${place}. sıra, ${prizes[place]} Coin`);
+                showToast(`${place}. sıra ödülü verildi.`); return;
+            }
+            const result=prompt('Maç sonucu / tur notu:');if(!result||!result.trim())return;
+            await db.ref(`tournaments/${id}/matches`).push({result:result.trim().slice(0,300),by:currentUser.uid,at:Date.now()});adminLog('tournament_result','',id,result.slice(0,100));showToast('Turnuva sonucu kaydedildi.');
+        };
         window.loadAdminRewards=async function(){if(!isAuthorizedAdmin())return; const el=document.getElementById('admin-reward-history'); const s=await db.ref('coin_transactions').limitToLast(30).once('value'); const a=Object.values(s.val()||{}).reverse(); if(el)el.innerHTML='<div class="text-[11px] font-bold text-cyan-300">Son Coin hareketleri</div>'+a.map(x=>`<div class="bg-[#070e1d] border border-sky-400/20 rounded-lg p-2 text-[10px]">${escapeHtml(x.name||x.uid||'Kullanıcı')} • ${x.amount>0?'+':''}${Number(x.amount)||0} Coin • ${escapeHtml(formatDateTimeTR(x.at))}</div>`).join('')||'<p class="text-xs text-sky-300/60">Hareket yok.</p>';};
         window.adminAdjustCoins=async function(sign){if(!isAuthorizedAdmin())return; const uid=document.getElementById('admin-reward-uid').value.trim(),n=Math.floor(Number(document.getElementById('admin-coin-amount').value)); if(!uid||!Number.isFinite(n)||n<1||n>100000)return showToast('UID ve geçerli Coin miktarı gir.','error'); const delta=sign*n; let balance=0; await db.ref(`coins/${uid}/balance`).transaction(v=>{balance=Math.max(0,(Number(v)||0)+delta);return balance;}); const u=registryUsersData[uid]||{}; await db.ref('coin_transactions').push({uid,name:u.name||uid,amount:delta,by:currentUser.uid,at:Date.now(),balance}); adminLog('coin_adjust',uid,u.name||uid,`${delta>0?'+':''}${delta} Coin`); loadAdminRewards(); showToast('Coin işlemi kaydedildi.');};
         window.adminAssignBadge=async function(){if(!isAuthorizedAdmin())return; const uid=document.getElementById('admin-reward-uid').value.trim(),badge=document.getElementById('admin-badge-name').value.trim(); if(!uid||!badge)return showToast('UID ve rozet adı gerekli.','error'); await db.ref(`user_badges/${uid}`).push({name:badge,by:currentUser.uid,at:Date.now()}); adminLog('badge_assign',uid,(registryUsersData[uid]||{}).name||uid,badge); showToast('Rozet tanımlandı.');};
@@ -1747,7 +1772,107 @@
         };
         window.loadAdminSecurity=async function(){if(!isAuthorizedAdmin())return; const [roles,alerts]=await Promise.all([db.ref('admin_roles').once('value'),db.ref('security_alerts').limitToLast(20).once('value')]); const el=document.getElementById('admin-security-list'); if(el)el.innerHTML='<div class="text-[11px] font-bold text-cyan-300">Tanımlı roller / güvenlik olayları</div>'+Object.entries(roles.val()||{}).map(([uid,r])=>`<div class="text-[10px] bg-[#070e1d] rounded-lg p-2">${escapeHtml(uid)} • ${escapeHtml(r.role||'')}</div>`).join('')+Object.values(alerts.val()||{}).reverse().map(a=>`<div class="text-[10px] bg-amber-950/40 rounded-lg p-2">${escapeHtml(a.type||'Güvenlik olayı')} • ${escapeHtml(a.detail||'')}</div>`).join('');};
         window.adminSetRole=async function(){if(!isAuthorizedAdmin())return; const uid=document.getElementById('admin-role-uid').value.trim(),role=document.getElementById('admin-role-value').value;if(!uid)return showToast('UID gerekli.','error');if(uid===currentUser.uid)return showToast('Kendi rolünü buradan değiştiremezsin.','error');if(role==='none')await db.ref(`admin_roles/${uid}`).remove();else await db.ref(`admin_roles/${uid}`).set({role,by:currentUser.uid,at:Date.now()});adminLog('role_change',uid,uid,role);loadAdminSecurity();};
-        window.loadRewardsPanel=async function(){if(!currentUser)return; const [c,b]=await Promise.all([db.ref(`coins/${currentUser.uid}/balance`).once('value'),db.ref(`user_badges/${currentUser.uid}`).once('value')]); const el=document.getElementById('my-rewards-content'); if(el)el.innerHTML=`<div class="bg-[#070e1d] rounded-xl p-3 text-center"><div class="text-2xl">🪙</div><b class="text-2xl text-amber-300">${Number(c.val())||0}</b><div>Coin bakiyesi</div></div><div class="font-bold text-cyan-300">Rozetlerim</div>`+Object.values(b.val()||{}).map(x=>`<span class="inline-block bg-amber-500/20 border border-amber-400/40 rounded-full px-2 py-1 mr-1">🏅 ${escapeHtml(x.name||'Rozet')}</span>`).join('');};
+        // ==================== WRTS COIN EKONOMİSİ + MARKET ====================
+        const WRTS_MARKET_ITEMS = [
+            {id:'neon_frame',name:'Neon Profil Çerçevesi',icon:'🟦',category:'Çerçeve',price:500,desc:'Parlayan mavi neon çerçeve.'},
+            {id:'gold_frame',name:'Altın Profil Çerçevesi',icon:'🟨',category:'Çerçeve',price:1000,desc:'Altın görünümlü özel çerçeve.'},
+            {id:'rainbow_frame',name:'Gökkuşağı Çerçeve',icon:'🌈',category:'Çerçeve',price:1500,desc:'Renkli profil çerçevesi.'},
+            {id:'crown',name:'Kral Tacı',icon:'👑',category:'Profil',price:2000,desc:'Profilinde taç simgesi.'},
+            {id:'blue_name',name:'Mavi İsim Rengi',icon:'🔵',category:'İsim Rengi',price:300,desc:'İsmini mavi gösterir.'},
+            {id:'gold_name',name:'Altın İsim Rengi',icon:'🟡',category:'İsim Rengi',price:800,desc:'İsmini altın gösterir.'},
+            {id:'purple_name',name:'Mor Neon İsim',icon:'🟣',category:'İsim Rengi',price:600,desc:'İsmini mor neon yapar.'},
+            {id:'rainbow_name',name:'Gökkuşağı İsim',icon:'🌈',category:'İsim Rengi',price:1200,desc:'Renk geçişli isim stili.'},
+            {id:'vip_badge',name:'VIP Rozeti',icon:'💎',category:'Rozet',price:2500,desc:'Özel VIP profil rozeti.'},
+            {id:'diamond_badge',name:'Elmas Rozeti',icon:'💠',category:'Rozet',price:1800,desc:'Elmas temalı rozet.'},
+            {id:'flame_badge',name:'Alev Rozeti',icon:'🔥',category:'Rozet',price:900,desc:'Alev simgeli profil rozeti.'},
+            {id:'champion_badge',name:'Şampiyon Rozeti',icon:'🏆',category:'Rozet',price:1500,desc:'Şampiyonlara yakışan rozet.'},
+            {id:'galaxy_bg',name:'Galaksi Arka Planı',icon:'🌌',category:'Arka Plan',price:1000,desc:'Galaksi temalı profil arka planı.'},
+            {id:'cyber_bg',name:'Siber Arka Plan',icon:'🌃',category:'Arka Plan',price:1200,desc:'Cyberpunk tarzı arka plan.'},
+            {id:'gold_bg',name:'Altın Arka Plan',icon:'✨',category:'Arka Plan',price:1500,desc:'Lüks altın profil arka planı.'},
+            {id:'lightning_effect',name:'Şimşek Avatar Efekti',icon:'⚡',category:'Avatar Efekti',price:1000,desc:'Avatarına şimşek efekti.'},
+            {id:'heart_effect',name:'Kalp Avatar Efekti',icon:'💗',category:'Avatar Efekti',price:700,desc:'Avatarına kalp efekti.'},
+            {id:'sparkle_effect',name:'Parıltı Efekti',icon:'✨',category:'Avatar Efekti',price:1300,desc:'Avatarında parıltılar.'},
+            {id:'vip_title',name:'Özel Profil Unvanı',icon:'🎖️',category:'Unvan',price:2000,desc:'Özel profil unvanı.'},
+            {id:'legend_title',name:'Efsanevi Profil Etiketi',icon:'🌟',category:'Unvan',price:3000,desc:'Efsanevi profil etiketi.'}
+        ];
+        let wrtsMarketTab = 'all';
+        function wrtsLocalDateKey(d=new Date()){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+        function wrtsYesterdayKey(){ const d=new Date(); d.setDate(d.getDate()-1); return wrtsLocalDateKey(d); }
+        async function addCoinHistory(uid, amount, reason, balance, extra={}){
+            const md = uid===currentUser?.uid ? getMyData() : (registryUsersData[uid]||{});
+            await db.ref('coin_transactions').push({uid,name:md.name||uid,amount,reason,by:'system',at:Date.now(),balance,...extra});
+        }
+        window.awardWrtSCoins = async function(amount, reason, uniqueKey){
+            if(!currentUser || !Number.isFinite(Number(amount)) || Number(amount)<=0) return false;
+            const uid=currentUser.uid; const delta=Math.floor(Number(amount));
+            try {
+                if(uniqueKey){
+                    const key=String(uniqueKey).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,120);
+                    const claimRef=db.ref(`coin_awards/${uid}/${key}`);
+                    const claim=await claimRef.transaction(v=>v ? undefined : {at:Date.now(),amount:delta,reason:String(reason||'Ödül'),paid:false});
+                    if(!claim.committed || !claim.snapshot || !claim.snapshot.val()) return false;
+                    // Claim is marked paid only after the balance transaction succeeds.
+                    const bal=await db.ref(`coins/${uid}/balance`).transaction(v=>(Number(v)||0)+delta);
+                    if(!bal.committed) { await claimRef.remove(); return false; }
+                    await claimRef.update({paid:true,paidAt:Date.now()});
+                    await addCoinHistory(uid,delta,reason,Number(bal.snapshot.val())||0,{source:'reward'});
+                    showToast(`+${delta} Coin • ${reason||'Ödül'}`); return true;
+                }
+                const bal=await db.ref(`coins/${uid}/balance`).transaction(v=>(Number(v)||0)+delta);
+                if(!bal.committed) return false;
+                await addCoinHistory(uid,delta,reason,Number(bal.snapshot.val())||0,{source:'reward'});
+                showToast(`+${delta} Coin • ${reason||'Ödül'}`); return true;
+            } catch(err){ console.error('Coin reward error:',err); return false; }
+        };
+        window.claimDailyLoginCoins = async function(){
+            if(!currentUser) return;
+            const uid=currentUser.uid, today=wrtsLocalDateKey(), yesterday=wrtsYesterdayKey();
+            try {
+                const ref=db.ref(`coins/${uid}`); let award=0, streak=0;
+                const result=await ref.transaction(data=>{
+                    data=data||{}; if(data.lastLoginDate===today) return;
+                    streak=data.lastLoginDate===yesterday ? Math.min(365,(Number(data.loginStreak)||0)+1) : 1;
+                    award=50+(streak%7===0?100:(streak%3===0?30:0));
+                    data.balance=(Number(data.balance)||0)+award;
+                    data.lastLoginDate=today; data.loginStreak=streak;
+                    data.dailyLoginHistory=data.dailyLoginHistory||{}; data.dailyLoginHistory[today]={amount:award,streak,at:Date.now()};
+                    return data;
+                });
+                if(result.committed && award>0){ const balance=Number(result.snapshot.val()?.balance)||0; await addCoinHistory(uid,award,`Günlük giriş ödülü (${streak}. gün)`,balance,{source:'daily_login',streak}); showToast(`🎁 Günlük giriş: +${award} Coin! (${streak}. gün)`); }
+            } catch(err){ console.error('Daily login reward error:',err); }
+        };
+        window.showMarketTab=function(tab){ wrtsMarketTab=tab==='inventory'?'inventory':'all'; loadWrtsMarket(); };
+        window.loadWrtsMarket=async function(){
+            if(!currentUser) return;
+            const uid=currentUser.uid;
+            const [coinSnap,equipSnap]=await Promise.all([db.ref(`coins/${uid}`).once('value'),db.ref(`user_cosmetics/${uid}`).once('value')]);
+            const coinData=coinSnap.val()||{}, balance=Number(coinData.balance)||0, inventory=coinData.inventory||{}, equipped=equipSnap.val()||{};
+            const b=document.getElementById('market-balance'); if(b)b.innerHTML=`<span class="text-amber-300 font-black text-lg">🪙 ${balance.toLocaleString('tr-TR')} Coin</span>`;
+            ['all','inventory'].forEach(t=>{const el=document.getElementById('market-tab-'+t);if(el)el.className=(wrtsMarketTab===t?'bg-amber-500/20 border border-amber-400/50 text-amber-200':'bg-[#070e1d] border border-sky-400/20 text-sky-100')+' rounded-lg px-3 py-2 text-xs font-bold';});
+            const items=document.getElementById('wrts-market-items'); if(!items)return;
+            const list=wrtsMarketTab==='inventory'?WRTS_MARKET_ITEMS.filter(x=>inventory[x.id]):WRTS_MARKET_ITEMS;
+            items.innerHTML=list.map(item=>{const owned=!!inventory[item.id],active=Object.values(equipped).includes(item.id);return `<div class="bg-[#070e1d] border border-sky-400/20 rounded-xl p-3 space-y-2"><div class="flex items-center gap-2"><span class="text-2xl">${item.icon}</span><div class="min-w-0 flex-1"><b class="text-xs text-cyan-100">${escapeHtml(item.name)}</b><div class="text-[10px] text-sky-300/60">${escapeHtml(item.category)}</div></div></div><p class="text-[10px] text-sky-200/70">${escapeHtml(item.desc)}</p><div class="flex items-center justify-between gap-2"><b class="text-amber-300 text-xs">🪙 ${item.price.toLocaleString('tr-TR')}</b>${owned?`<button type="button" onclick="equipMarketItem('${item.id}')" class="${active?'bg-emerald-700/60':'bg-sky-700/70'} px-3 py-1.5 rounded-lg text-[10px] font-bold">${active?'Kuşanıldı':'Kuşan'}</button>`:`<button type="button" onclick="buyMarketItem('${item.id}')" class="bg-amber-600 hover:bg-amber-500 text-slate-950 px-3 py-1.5 rounded-lg text-[10px] font-black">Satın Al</button>`}</div></div>`;}).join('') || `<p class="col-span-full text-center text-xs text-sky-200/60 py-6">${wrtsMarketTab==='inventory'?'Envanterin henüz boş.':'Ürün bulunamadı.'}</p>`;
+        };
+        window.buyMarketItem=async function(itemId){
+            if(!currentUser)return; const item=WRTS_MARKET_ITEMS.find(x=>x.id===itemId); if(!item)return;
+            const uid=currentUser.uid, ref=db.ref(`coins/${uid}`); let error='';
+            const result=await ref.transaction(data=>{data=data||{};data.balance=Number(data.balance)||0;data.inventory=data.inventory||{};if(data.inventory[itemId]){error='Bu ürüne zaten sahipsin.';return;}if(data.balance<item.price){error='Yeterli Coin yok.';return;}data.balance-=item.price;data.inventory[itemId]={id:itemId,name:item.name,category:item.category,price:item.price,boughtAt:Date.now()};return data;});
+            if(error)return showToast(error,'error'); if(!result.committed)return showToast('Satın alma tamamlanamadı.','error');
+            const balance=Number(result.snapshot.val()?.balance)||0; await addCoinHistory(uid,-item.price,`${item.name} satın alındı`,balance,{source:'market',itemId});
+            showToast(`${item.name} satın alındı!`); loadWrtsMarket();
+        };
+        window.equipMarketItem=async function(itemId){
+            if(!currentUser)return; const item=WRTS_MARKET_ITEMS.find(x=>x.id===itemId);if(!item)return;
+            const inv=await db.ref(`coins/${currentUser.uid}/inventory/${itemId}`).once('value');if(!inv.exists())return showToast('Bu ürün envanterinde yok.','error');
+            const slot=({ 'Çerçeve':'frame','İsim Rengi':'nameColor','Rozet':'badge','Arka Plan':'background','Avatar Efekti':'avatarEffect','Unvan':'title'})[item.category]||'other';
+            const current=await db.ref(`user_cosmetics/${currentUser.uid}/${slot}`).once('value');
+            if(current.val()===itemId){await db.ref(`user_cosmetics/${currentUser.uid}/${slot}`).remove();showToast('Ürün çıkarıldı.');}
+            else {await db.ref(`user_cosmetics/${currentUser.uid}/${slot}`).set(itemId);showToast(`${item.name} kuşanıldı.`);}
+            loadWrtsMarket();
+        };
+        window.loadRewardsPanel=async function(){if(!currentUser)return; const [c,b,coin]=await Promise.all([db.ref(`coins/${currentUser.uid}/balance`).once('value'),db.ref(`user_badges/${currentUser.uid}`).once('value'),db.ref(`coins/${currentUser.uid}`).once('value')]); const el=document.getElementById('my-rewards-content'); const cv=coin.val()||{}; if(el)el.innerHTML=`<div class="bg-[#070e1d] rounded-xl p-3 text-center"><div class="text-2xl">🪙</div><b class="text-2xl text-amber-300">${Number(c.val())||0}</b><div>Coin bakiyesi</div><div class="text-[10px] text-sky-200/60 mt-1">Giriş serisi: ${Number(cv.loginStreak)||0} gün</div><button type="button" onclick="closeModal('rewards-modal');openModal('wrts-market-modal');loadWrtsMarket();" class="mt-2 bg-amber-600 text-slate-950 px-3 py-1.5 rounded-lg font-bold">🛍️ Marketi Aç</button></div><div class="font-bold text-cyan-300">Rozetlerim</div>`+Object.values(b.val()||{}).map(x=>`<span class="inline-block bg-amber-500/20 border border-amber-400/40 rounded-full px-2 py-1 mr-1">🏅 ${escapeHtml(x.name||'Rozet')}</span>`).join('')+`<div class="text-[10px] text-sky-200/60 pt-2">Coin kazanma: günlük giriş, oyun zaferleri ve turnuva katılımı/ödülleri. Sohbet mesajları coin kazandırmaz.</div>`;};
+
+
         window.adminFreezeUser=async function(uid,encName){if(!isAuthorizedAdmin())return;const name=decodeURIComponent(encName||'Kullanıcı');const r=await adminAskDuration(`${name} hesabını dondur`,'Yönetici kararı ile geçici dondurma.');if(!r)return;await db.ref(`user_frozen/${uid}`).set({active:true,until:r.ms?Date.now()+r.ms:0,reason:r.reason,by:currentUser.uid,at:Date.now()});adminLog('freeze',uid,name,r.label);loadAdminUsersList();};
         window.adminUnfreezeUser=async function(uid,encName){if(!isAuthorizedAdmin())return;await db.ref(`user_frozen/${uid}`).remove();adminLog('unfreeze',uid,decodeURIComponent(encName||''),'Hesap dondurması kaldırıldı');showToast('Hesap dondurması kaldırıldı.');};
         window.adminUserNote=async function(uid,encName){if(!isAuthorizedAdmin())return;const note=prompt('Yönetici notu:');if(!note||!note.trim())return;await db.ref(`admin_user_notes/${uid}`).push({text:note.trim().slice(0,500),by:currentUser.uid,at:Date.now()});adminLog('user_note',uid,decodeURIComponent(encName||''),note.slice(0,100));showToast('Not kaydedildi.');};
@@ -4235,6 +4360,7 @@
                 if (st.roundId && gpRewardedRoundId !== st.roundId && players[myUid]) {
                     gpRewardedRoundId = st.roundId;
                     awardLeagueLP(40, 'Gartic Phone Tamamlandı');
+                    awardWrtSCoins(15, 'Gartic Phone turunu tamamlama', `gartic_${currentRoom}_${st.roundId}_${myUid}`);
                 }
                 const albumBox = document.getElementById('gp-album-container');
                 if (albumBox) {
@@ -4496,7 +4622,8 @@
                 drawOfferBy: null,
                 statusText: 'Koltuk seçin ve iki oyuncu da "Hazır" butonuna bassın!',
                 winner: null,
-                rewarded: false
+                rewarded: false,
+                matchId: Date.now()
             });
         };
 
@@ -4735,6 +4862,9 @@
                 if (iWon) {
                     db.ref(`games/${currentRoom}/chess/rewarded`).set(true);
                     awardLeagueLP(60, 'Satranç Zaferi');
+                    awardWrtSCoins(25, 'Satranç zaferi', `chess_${currentRoom}_${chessState.matchId||'legacy'}_${currentUser.uid}`);
+                } else if (chessState.white?.uid===currentUser.uid || chessState.black?.uid===currentUser.uid) {
+                    awardWrtSCoins(5, 'Satranç maçı katılımı', `chess_loss_${currentRoom}_${chessState.matchId||'legacy'}_${currentUser.uid}`);
                 }
             }
 
@@ -4906,7 +5036,8 @@
                         playerX: val.playerX || null,
                         playerO: val.playerO || null,
                         winner: val.winner || null,
-                        rewarded: !!val.rewarded
+                        rewarded: !!val.rewarded,
+                        matchId: val.matchId || 'legacy'
                     };
                 }
                 renderXOXUI();
@@ -4943,6 +5074,9 @@
                     if (iWon) {
                         db.ref(`games/${currentRoom}/xox/rewarded`).set(true);
                         awardLeagueLP(30, 'XOX Zaferi');
+                        awardWrtSCoins(25, 'XOX zaferi', `xox_${currentRoom}_${xoxState.matchId||'legacy'}_${currentUser.uid}`);
+                    } else if (xoxState.playerX?.uid===currentUser.uid || xoxState.playerO?.uid===currentUser.uid) {
+                        awardWrtSCoins(5, 'XOX maçı katılımı', `xox_loss_${currentRoom}_${xoxState.matchId||'legacy'}_${currentUser.uid}`);
                     }
                 }
             } else {
@@ -4978,7 +5112,8 @@
                 playerX: xoxState.playerX || null,
                 playerO: xoxState.playerO || null,
                 winner: null,
-                rewarded: false
+                rewarded: false,
+                matchId: Date.now()
             });
         };
 
@@ -5095,6 +5230,7 @@
             currentUser = user;
             if (user) {
                 document.getElementById('login-screen').classList.add('hidden');
+                claimDailyLoginCoins();
                 const savedTheme = localStorage.getItem('wrts_theme_' + user.uid) || 'winter';
                 document.getElementById('app-body').setAttribute('data-theme', savedTheme);
                 document.getElementById('theme-select').value = savedTheme;
