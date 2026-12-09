@@ -267,7 +267,6 @@
                     <button type="button" onclick="openModal('room-modal')" class="header-add-room shrink-0" title="Yeni Oda Kur">+ Oda</button>
                 </div>
             </div>
-
             <button type="button" id="room-settings-btn" onclick="openRoomRolesModal()" class="hidden bg-sky-500/20 text-sky-300 border border-sky-400/35 w-7 h-7 rounded-xl flex items-center justify-center text-xs shrink-0" title="Oda Moderasyonu">🛡️</button>
         </div>
 
@@ -286,12 +285,15 @@
                 <span id="req-badge" class="hidden absolute -top-1 -right-1 w-3.5 h-3.5 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">!</span>
             </button>
 
-            <button type="button" onclick="openMyProfile()" class="relative p-0.5 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-400 shadow-md hover:scale-105 transition shrink-0" titbold text-sky-300/70 uppercase tracking-wider shrink-0 mr-0.5">Odalar:</span>
-            <div id="top-rooms-list" class="flex items-center gap-1.5 shrink-0"></div>
-            <button type="button" onclick="openModal('room-modal')" class="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/40 px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 transition" title="Yeni Oda Kur">
-                + Oda
+            <button type="button" onclick="openMyProfile()" class="relative p-0.5 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-400 shadow-md hover:scale-105 transition shrink-0" title="Profilim & Ayarlar">
+                <img id="header-avatar" src="" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border-2 border-[#0b132b]">
             </button>
         </div>
+    </header>
+
+    <!-- YÖNETİCİ İÇİN BAKIM UYARI BANDI -->
+    <div id="admin-maintenance-banner" class="hidden bg-amber-500/95 text-slate-950 px-3 py-1 text-center text-[11px] font-black shrink-0 z-20">
+        🛠️ SİSTEM BAKIM MODU AKTİF (Yalnızca yönetici erişebiliyor)
     </div>
 
     <!-- ARKA PLAN GÖRÜŞME BARI -->
@@ -7448,8 +7450,20 @@ input:focus,textarea:focus,select:focus{border-color:rgba(103,199,194,.7)!import
 #top-rooms-list{gap:5px!important;min-width:0!important}
 #top-rooms-list button{font-size:11px!important;line-height:1.2!important;padding:7px 10px!important;border-radius:999px!important;white-space:nowrap!important}
 #top-rooms-bar .header-add-room{background:rgba(34,211,238,.13)!important;border:1px solid rgba(34,211,238,.35)!important;color:#8be9f3!important;border-radius:999px!important;padding:7px 9px!important;font-size:11px!important;font-weight:800!important}
-@media(max-width:600px){#main-header{gap:5px!important;padding:8px 8px!important}#main-header>div:first-child{gap:7px!important}#main-header>div:first-child>div:nth-child(2){gap:3px!important}#top-rooms-bar.header-room-strip{max-width:42vw!important}#top-rooms-list button{font-size:10px!important;padding:7px 8px!important}#top-rooms-bar .header-add-room{font-size:10px!important;padding:7px 8px!important}#main-header>div:last-child{gap:4px!important}}
-@media(max-width:390px){#top-rooms-bar.header-room-strip{max-width:35vw!important}#top-rooms-list button{padding:6px 7px!important;font-size:9px!important}#top-rooms-bar .header-add-room{padding:6px 7px!important}}
+@media(max-width:600px){
+ #main-header{gap:5px!important;padding:8px 8px!important}
+ #main-header>div:first-child{gap:7px!important}
+ #top-rooms-bar.header-room-strip{max-width:34vw!important}
+ #top-rooms-list button{font-size:10px!important;padding:7px 8px!important}
+ #top-rooms-bar .header-add-room{font-size:10px!important;padding:7px 8px!important}
+ #main-header>div:last-child{gap:4px!important}
+}
+@media(max-width:390px){
+ #main-header>div:first-child{gap:5px!important}
+ #top-rooms-bar.header-room-strip{max-width:27vw!important}
+ #top-rooms-list button{padding:6px 7px!important;font-size:9px!important}
+ #top-rooms-bar .header-add-room{padding:6px 7px!important;font-size:9px!important}
+}
 </style>
 
 </body>
