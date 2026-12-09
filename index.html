@@ -101,6 +101,44 @@
             animation: snowfall linear infinite;
         }
     </style>
+
+
+<style id="wrts-shop-maintenance-and-room-layout">
+/* Mobilde oda şeridi sağa yaslanır; sohbet alanından daha az yer alır. */
+@media (max-width: 640px) {
+  #top-rooms-bar {
+    display:flex !important;
+    justify-content:flex-end !important;
+    padding:5px 9px 6px !important;
+    min-height:42px !important;
+    max-height:48px !important;
+    overflow:hidden !important;
+  }
+  #top-rooms-bar > div {
+    width:100% !important;
+    max-width:none !important;
+    justify-content:flex-end !important;
+    gap:5px !important;
+  }
+  #top-rooms-bar > div > span {
+    display:none !important;
+  }
+  #top-rooms-list {
+    max-width: min(78vw, 430px) !important;
+    margin-left:auto !important;
+    justify-content:flex-end !important;
+    overflow-x:auto !important;
+    scrollbar-width:none !important;
+  }
+  #top-rooms-list::-webkit-scrollbar { display:none !important; }
+  #top-rooms-list button {
+    padding:7px 12px !important;
+    min-height:34px !important;
+    font-size:12px !important;
+    white-space:nowrap !important;
+  }
+}
+</style>
 </head>
 <body id="app-body" data-theme="winter" class="text-sky-50 h-[100dvh] w-full overflow-hidden flex flex-col justify-between relative">
     <!-- BAN EKRANI -->
@@ -405,7 +443,7 @@
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('tournaments-modal'); loadPublicTournaments();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🏆</span> Turnuvalar</button>
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('leaderboard-modal'); loadLeaderboard();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🏅</span> Lig Tablosu</button>
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('rewards-modal'); loadRewardsPanel();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🎁</span> Ödüller</button>
-                <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('wrts-market-modal'); loadWrtsMarket();" class="bg-[#070e1d] hover:bg-amber-900/30 border border-amber-400/30 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🛍️</span> WrtS Market</button>
+                <button type="button" onclick="openWrtsShop();" class="bg-[#070e1d] hover:bg-amber-900/30 border border-amber-400/30 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>🛍️</span> WrtS Market</button>
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openModal('stats-modal'); loadStats();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>📊</span> Lig & İstatistik</button>
                 <button type="button" onclick="closeModal('menu-drawer-modal'); openMyProfile();" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-left transition"><span>⚙️</span> Ayarlarım</button>
                 <!-- SADECE YETKİLİ YÖNETİCİ HESABINDA GÖRÜNÜR -->
@@ -563,6 +601,14 @@
                         <div class="flex gap-1.5">
                             <button type="button" id="sys-btn-maint-on" onclick="adminSetSystemFlag('maintenance', true)" class="bg-amber-700/70 hover:bg-amber-600 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition">Bakım Aç</button>
                             <button type="button" id="sys-btn-maint-off" onclick="adminSetSystemFlag('maintenance', false)" class="bg-emerald-700/70 hover:bg-emerald-600 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition">Bakım Kapat</button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 border-t border-sky-400/15 pt-2">
+                        <span class="text-xs font-bold text-sky-100">🛍️ Dükkân Erişimi</span>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="adminSetSystemFlag('shopDisabled', true)" class="bg-amber-700/70 hover:bg-amber-600 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition">Dükkânı Bakıma Al</button>
+                            <button type="button" onclick="adminSetSystemFlag('shopDisabled', false)" class="bg-emerald-700/70 hover:bg-emerald-600 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition">Dükkânı Aç</button>
                         </div>
                     </div>
 
@@ -1257,9 +1303,28 @@
         }
 
         // ==================== SİSTEM KONTROLLERİNİ UYGULAMA (BAKIM / SOHBET / OYUNLAR) ====================
+        window.openWrtsShop = function() {
+            const flags = window.wrtsSystemFlags || {};
+            if (flags.shopDisabled && !isAuthorizedAdmin()) {
+                showToast('🛠️ Dükkân şu anda bakımda. Daha sonra tekrar dene.', 'error');
+                return;
+            }
+            closeModal('menu-drawer-modal');
+            closeModal('rewards-modal');
+            openModal('wrts-market-modal');
+            loadWrtsMarket();
+        };
+
         function applySystemControlsUI() {
             const flags = window.wrtsSystemFlags || {};
             const admin = isAuthorizedAdmin();
+
+            // Dükkân bakımı: üyeler marketi açamaz, yönetici erişmeye devam eder.
+            const marketModal = document.getElementById('wrts-market-modal');
+            if (flags.shopDisabled && !admin && marketModal && !marketModal.classList.contains('hidden')) {
+                marketModal.classList.add('hidden');
+                marketModal.classList.remove('flex');
+            }
 
             // 1. Bakım Modu
             const maintScreen = document.getElementById('maintenance-screen');
@@ -1761,7 +1826,8 @@
                 const labels = {
                     maintenance: value ? '🛠️ Bakım modu açıldı!' : '✅ Bakım modu kapatıldı!',
                     readonly: value ? '🔒 Sohbet kapatıldı (salt okunur)!' : '💬 Sohbet yeniden açıldı!',
-                    gamesDisabled: value ? '🚫 Oyunlar kapatıldı!' : '🎮 Oyunlar yeniden açıldı!'
+                    gamesDisabled: value ? '🚫 Oyunlar kapatıldı!' : '🎮 Oyunlar yeniden açıldı!',
+                    shopDisabled: value ? '🛍️ Dükkân bakıma alındı!' : '🛍️ Dükkân yeniden açıldı!'
                 };
                 showToast(labels[key] || 'Sistem ayarı güncellendi.');
                 await loadAdminSystemState();
@@ -1903,7 +1969,7 @@
             else {await db.ref(`user_cosmetics/${currentUser.uid}/${slot}`).set(itemId);showToast(`${item.name} kuşanıldı.`);}
             loadWrtsMarket();
         };
-        window.loadRewardsPanel=async function(){if(!currentUser)return; const [c,b,coin]=await Promise.all([db.ref(`coins/${currentUser.uid}/balance`).once('value'),db.ref(`user_badges/${currentUser.uid}`).once('value'),db.ref(`coins/${currentUser.uid}`).once('value')]); const el=document.getElementById('my-rewards-content'); const cv=coin.val()||{}; if(el)el.innerHTML=`<div class="bg-[#070e1d] rounded-xl p-3 text-center"><div class="text-2xl">🪙</div><b class="text-2xl text-amber-300">${Number(c.val())||0}</b><div>Coin bakiyesi</div><div class="text-[10px] text-sky-200/60 mt-1">Giriş serisi: ${Number(cv.loginStreak)||0} gün</div><button type="button" onclick="closeModal('rewards-modal');openModal('wrts-market-modal');loadWrtsMarket();" class="mt-2 bg-amber-600 text-slate-950 px-3 py-1.5 rounded-lg font-bold">🛍️ Marketi Aç</button></div><div class="font-bold text-cyan-300">Rozetlerim</div>`+Object.values(b.val()||{}).map(x=>`<span class="inline-block bg-amber-500/20 border border-amber-400/40 rounded-full px-2 py-1 mr-1">🏅 ${escapeHtml(x.name||'Rozet')}</span>`).join('')+`<div class="text-[10px] text-sky-200/60 pt-2">Coin kazanma: günlük giriş, oyun zaferleri ve turnuva katılımı/ödülleri. Sohbet mesajları coin kazandırmaz.</div>`;};
+        window.loadRewardsPanel=async function(){if(!currentUser)return; const [c,b,coin]=await Promise.all([db.ref(`coins/${currentUser.uid}/balance`).once('value'),db.ref(`user_badges/${currentUser.uid}`).once('value'),db.ref(`coins/${currentUser.uid}`).once('value')]); const el=document.getElementById('my-rewards-content'); const cv=coin.val()||{}; if(el)el.innerHTML=`<div class="bg-[#070e1d] rounded-xl p-3 text-center"><div class="text-2xl">🪙</div><b class="text-2xl text-amber-300">${Number(c.val())||0}</b><div>Coin bakiyesi</div><div class="text-[10px] text-sky-200/60 mt-1">Giriş serisi: ${Number(cv.loginStreak)||0} gün</div><button type="button" onclick="openWrtsShop();" class="mt-2 bg-amber-600 text-slate-950 px-3 py-1.5 rounded-lg font-bold">🛍️ Marketi Aç</button></div><div class="font-bold text-cyan-300">Rozetlerim</div>`+Object.values(b.val()||{}).map(x=>`<span class="inline-block bg-amber-500/20 border border-amber-400/40 rounded-full px-2 py-1 mr-1">🏅 ${escapeHtml(x.name||'Rozet')}</span>`).join('')+`<div class="text-[10px] text-sky-200/60 pt-2">Coin kazanma: günlük giriş, oyun zaferleri ve turnuva katılımı/ödülleri. Sohbet mesajları coin kazandırmaz.</div>`;};
 
 
         window.adminFreezeUser=async function(uid,encName){if(!isAuthorizedAdmin())return;const name=decodeURIComponent(encName||'Kullanıcı');const r=await adminAskDuration(`${name} hesabını dondur`,'Yönetici kararı ile geçici dondurma.');if(!r)return;await db.ref(`user_frozen/${uid}`).set({active:true,until:r.ms?Date.now()+r.ms:0,reason:r.reason,by:currentUser.uid,at:Date.now()});adminLog('freeze',uid,name,r.label);loadAdminUsersList();};
