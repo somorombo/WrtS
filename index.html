@@ -1883,8 +1883,19 @@
         window.buyMarketItem=async function(itemId){
             if(!currentUser)return; const item=WRTS_MARKET_ITEMS.find(x=>x.id===itemId); if(!item)return;
             const uid=currentUser.uid, ref=db.ref(`coins/${uid}`); let error='';
-            const result=await ref.transaction(data=>{data=data||{};data.balance=Number(data.balance)||0;data.inventory=data.inventory||{};if(data.inventory[itemId]){error='Bu ürüne zaten sahipsin.';return;}if(data.balance<item.price){error='Yeterli Coin yok.';return;}data.balance-=item.price;data.inventory[itemId]={id:itemId,name:item.name,category:item.category,price:item.price,boughtAt:Date.now()};return data;});
-            if(error)return showToast(error,'error'); if(!result.committed)return showToast('Satın alma tamamlanamadı.','error');
+            const result=await ref.transaction(data=>{
+                // Eski sürümlerde kayıt doğrudan sayı olarak tutulmuş olabilir.
+                if(typeof data==='number' || typeof data==='string') data={balance:Number(data)||0};
+                data=data||{}; const balance=Math.max(0,Number(data.balance)||0);
+                data.inventory=data.inventory||{};
+                if(data.inventory[itemId]){error='Bu ürüne zaten sahipsin.';return;}
+                if(balance<Number(item.price)){error=`Yeterli Coin yok. Bakiye: ${balance}, fiyat: ${Number(item.price)}`;return;}
+                data.balance=balance-Number(item.price);
+                data.inventory[itemId]={id:itemId,name:item.name,category:item.category,price:Number(item.price),boughtAt:Date.now()};
+                return data;
+            });
+            if(error)return showToast(error,'error');
+            if(!result.committed)return showToast('Satın alma tamamlanamadı. Coin bakiyen yenileniyor; tekrar dene.','error');
             const balance=Number(result.snapshot.val()?.balance)||0; await addCoinHistory(uid,-item.price,`${item.name} satın alındı`,balance,{source:'market',itemId});
             showToast(`${item.name} satın alındı!`); loadWrtsMarket();
         };
@@ -6593,8 +6604,9 @@
                         </div>
                         <div id="menu-${key}" class="hidden winter-card border border-sky-400/40 rounded-xl p-1 gap-1 mt-1 z-30 shadow-xl items-center flex-wrap">
                             <button type="button" onclick="toggleReaction('${room}', '${key}', '❤️')" class="hover:bg-sky-900/60 p-1 rounded text-xs">❤️</button>
-                            <button type="button" onclick="toggleReaction('${room}', '${key}', '')" class="hover:bg-sky-900/60 p-1 rounded text-xs"></button>
                             <button type="button" onclick="toggleReaction('${room}', '${key}', '😂')" class="hover:bg-sky-900/60 p-1 rounded text-xs">😂</button>
+                            <button type="button" onclick="toggleReaction('${room}', '${key}', '🔥')" class="hover:bg-sky-900/60 p-1 rounded text-xs">🔥</button>
+                            <button type="button" onclick="toggleReaction('${room}', '${key}', '😍')" class="hover:bg-sky-900/60 p-1 rounded text-xs">😍</button>
                             <button type="button" onclick="startReply('${key}', '${encName}', '${encText}'); toggleMsgMenu('${key}')" class="text-[10px] bg-sky-950 px-2 py-0.5 rounded font-bold text-cyan-300">Yanıtla</button>
                             <button type="button" onclick="pinMessage('${room}', '${key}', decodeURIComponent('${encText}'), decodeURIComponent('${encName}')); toggleMsgMenu('${key}')" class="text-[10px] bg-sky-950 px-2 py-0.5 rounded font-bold text-sky-200">📌 Sabitle</button>
                             ${(isMe && data.type === 'text') ? `<button type="button" onclick="startEditMessage('${key}', '${encText}'); toggleMsgMenu('${key}')" class="text-[10px] bg-sky-950 px-2 py-0.5 rounded font-bold text-sky-200">Düzenle</button>` : ''}
