@@ -150,7 +150,7 @@
     <div id="login-screen" class="fixed inset-0 bg-[#050811]/95 z-50 flex items-center justify-center p-4 overflow-y-auto">
         <div class="winter-card border border-sky-400/30 p-6 rounded-3xl w-full max-w-sm space-y-4 shadow-2xl backdrop-blur-md">
             <div class="text-center space-y-1">
-                <span class="text-3xl">❄️</span>
+                <span class="text-3xl"></span>
                 <h1 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-200 to-cyan-400 tracking-wider">WrtS</h1>
             </div>
 
@@ -220,7 +220,7 @@
                 <span id="header-menu-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-cyan-400 rounded-full animate-ping"></span>
             </button>
             <div class="flex items-center gap-1 shrink-0">
-                <span class="text-base sm:text-lg">❄️</span>
+                <span class="text-base sm:text-lg"></span>
                 <span class="font-black text-base sm:text-lg tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-200 to-cyan-400 drop-shadow">WrtS</span>
             </div>
             <button type="button" id="room-settings-btn" onclick="openRoomRolesModal()" class="hidden bg-sky-500/20 text-sky-300 border border-sky-400/35 w-7 h-7 rounded-xl flex items-center justify-center text-xs shrink-0" title="Oda Moderasyonu">🛡️</button>
@@ -345,7 +345,7 @@
         <div class="flex items-center gap-1.5">
             <button type="button" onclick="setNextMessageEffect('none')" id="eff-btn-none" class="px-2 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold">Normal</button>
             <button type="button" onclick="setNextMessageEffect('confetti')" id="eff-btn-confetti" class="px-2 py-1 rounded-lg bg-[#070e1d] border border-sky-400/40 text-sky-200 font-bold">🎉 Konfeti</button>
-            <button type="button" onclick="setNextMessageEffect('glow')" id="eff-btn-glow" class="px-2 py-1 rounded-lg bg-[#070e1d] border border-sky-400/40 text-sky-200 font-bold">❄️ Buz Parıltısı</button>
+            <button type="button" onclick="setNextMessageEffect('glow')" id="eff-btn-glow" class="px-2 py-1 rounded-lg bg-[#070e1d] border border-sky-400/40 text-sky-200 font-bold"> Buz Parıltısı</button>
         </div>
     </div>
 
@@ -390,7 +390,7 @@
     <div id="menu-drawer-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="winter-card border border-sky-400/30 rounded-3xl p-5 w-full max-w-sm space-y-3 max-h-[85vh] overflow-y-auto shadow-2xl">
             <div class="flex justify-between items-center border-b border-sky-400/20 pb-2">
-                <h3 class="font-bold text-cyan-300">❄️ WrtS Özellikler</h3>
+                <h3 class="font-bold text-cyan-300"> WrtS Özellikler</h3>
                 <button type="button" onclick="closeModal('menu-drawer-modal')" class="text-sky-200 font-bold">✕</button>
             </div>
             <div class="grid grid-cols-2 gap-2 pt-1">
@@ -525,6 +525,13 @@
                 <input id="admin-reward-uid" placeholder="Kullanıcı UID" class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs">
                 <div class="flex gap-1.5"><input id="admin-coin-amount" type="number" min="1" max="100000" placeholder="Coin miktarı" class="flex-1 min-w-0 bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs"><button type="button" onclick="adminAdjustCoins(1)" class="bg-emerald-700/70 px-3 rounded-xl text-xs font-bold">+ Ver</button><button type="button" onclick="adminAdjustCoins(-1)" class="bg-red-700/70 px-3 rounded-xl text-xs font-bold">− Al</button></div>
                 <input id="admin-badge-name" maxlength="32" placeholder="Rozet adı" class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs"><button type="button" onclick="adminAssignBadge()" class="w-full bg-sky-700/70 py-2 rounded-xl text-xs font-bold">Rozet Tanımla</button><div id="admin-reward-history" class="space-y-1.5 max-h-[34vh] overflow-y-auto"></div>
+            </div>
+
+            <!-- MARKET ÜRÜN FİYATLARI -->
+            <div id="admin-section-market" class="hidden space-y-2">
+                <div class="text-[11px] text-amber-300 font-bold">🛍️ WrtS Market • Ürün fiyatlandırma</div>
+                <p class="text-[10px] text-sky-200/70">Buradan değiştirdiğin fiyatlar tüm kullanıcıların mağazasında geçerli olur.</p>
+                <div id="admin-market-prices" class="space-y-2 max-h-[55vh] overflow-y-auto pr-1"></div>
             </div>
 
             <!-- WRTS CHAT BOT YÖNETİMİ -->
@@ -1010,7 +1017,7 @@
                     <span class="text-[10px] text-sky-300/70 font-bold shrink-0">Emoji:</span>
                     <div class="flex items-center gap-1 flex-wrap justify-end">
                         <button type="button" onclick="sendChessQuickEmoji('😂')" class="bg-[#0b162b] hover:bg-sky-900/60 px-1.5 py-0.5 rounded-lg text-xs sm:text-sm transition">😂</button>
-                        <button type="button" onclick="sendChessQuickEmoji('❄️')" class="bg-[#0b162b] hover:bg-sky-900/60 px-1.5 py-0.5 rounded-lg text-xs sm:text-sm transition">❄️</button>
+                        <button type="button" onclick="sendChessQuickEmoji('')" class="bg-[#0b162b] hover:bg-sky-900/60 px-1.5 py-0.5 rounded-lg text-xs sm:text-sm transition"></button>
                         <button type="button" onclick="sendChessQuickEmoji('😎')" class="bg-[#0b162b] hover:bg-sky-900/60 px-1.5 py-0.5 rounded-lg text-xs sm:text-sm transition">😎</button>
                         <button type="button" onclick="sendChessQuickEmoji('🤔')" class="bg-[#0b162b] hover:bg-sky-900/60 px-1.5 py-0.5 rounded-lg text-xs sm:text-sm transition">🤔</button>
                         <button type="button" onclick="sendChessQuickEmoji('👏')" class="bg-[#0b162b] hover:bg-sky-900/60 px-1.5 py-0.5 rounded-lg text-xs sm:text-sm transition">👏</button>
@@ -1152,7 +1159,7 @@
 
     <div id="room-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
         <div class="winter-card border border-sky-400/30 rounded-3xl p-5 w-full max-w-sm space-y-3">
-            <div class="flex justify-between items-center"><h3 class="font-bold text-cyan-300">❄️ Yeni Oda Kur</h3><button type="button" onclick="closeModal('room-modal')">✕</button></div>
+            <div class="flex justify-between items-center"><h3 class="font-bold text-cyan-300"> Yeni Oda Kur</h3><button type="button" onclick="closeModal('room-modal')">✕</button></div>
             <input type="text" id="new-room-name" placeholder="Oda adı..." maxlength="20" class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-sm">
             <button type="button" id="create-room-btn" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 py-2.5 rounded-xl text-sm font-bold text-white">Oluştur</button>
         </div>
@@ -1182,7 +1189,7 @@
             <div>
                 <label class="block text-[11px] text-sky-300/70 mb-1">Canlı Durum / Şu An Ne Yapıyor?</label>
                 <div class="flex flex-wrap gap-1 mb-1.5">
-                    <button type="button" onclick="selectPresetActivity('❄️ Kar İzliyor')" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 px-2 py-1 rounded-lg text-[10px] font-bold">❄️ Kar İzliyor</button>
+                    <button type="button" onclick="selectPresetActivity(' Kar İzliyor')" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 px-2 py-1 rounded-lg text-[10px] font-bold"> Kar İzliyor</button>
                     <button type="button" onclick="selectPresetActivity('🎮 Oyunda')" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 px-2 py-1 rounded-lg text-[10px] font-bold">🎮 Oyunda</button>
                     <button type="button" onclick="selectPresetActivity('🎧 Müzik Dinliyor')" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 px-2 py-1 rounded-lg text-[10px] font-bold">🎧 Müzik Dinliyor</button>
                     <button type="button" onclick="selectPresetActivity('💤 AFK')" class="bg-[#070e1d] hover:bg-sky-900/50 border border-sky-400/25 px-2 py-1 rounded-lg text-[10px] font-bold">💤 AFK</button>
@@ -1197,7 +1204,7 @@
             <div>
                 <label class="block text-[11px] text-sky-300/70">Renk Teması</label>
                 <select id="theme-select" onchange="changeColorTheme(this.value)" class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs text-sky-100 font-semibold">
-                    <option value="winter">❄️ Kış Mavisi (Varsayılan)</option>
+                    <option value="winter"> Kış Mavisi (Varsayılan)</option>
                     <option value="ruby">🌹 Yakut Kırmızısı</option>
                     <option value="emerald">🌲 Zümrüt Yeşili</option>
                     <option value="violet">🔮 Mor Gece</option>
@@ -1206,7 +1213,7 @@
             <div>
                 <label class="block text-[11px] text-sky-300/70">Arka Plan Efekti</label>
                 <select id="bg-effect-select" onchange="changeBgEffect(this.value)" class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs text-cyan-300 font-semibold">
-                    <option value="snow">❄️ Kar Yağışı</option>
+                    <option value="snow"> Kar Yağışı</option>
                     <option value="space">🌌 Yıldızlı Kış Gecesi</option>
                     <option value="cyber">🌆 Buz Parçacıkları</option>
                     <option value="fire">🔥 Şömine Ateşi</option>
@@ -1361,7 +1368,7 @@
                 sendBotReplyMessage(
                     room,
                     { key: msgKey, name: senderName, text: trimmed },
-                    `As ${senderName}, hoş geldin! ❄️`,
+                    `As ${senderName}, hoş geldin! `,
                     '🤖 WrtS Chat Bot'
                 );
             }
@@ -1470,6 +1477,7 @@
             { id: 'live', label: '🟢 Canlı' },
             { id: 'tournaments', label: '🏆 Turnuva' },
             { id: 'rewards', label: '🎁 Ödül' },
+            { id: 'market', label: '🛍️ Market' },
             { id: 'system', label: '⚙️ Sistem' },
             { id: 'security', label: '🛡️ Yetki' },
             { id: 'bot', label: '🤖 Bot' }
@@ -1772,6 +1780,24 @@
         };
         window.loadAdminSecurity=async function(){if(!isAuthorizedAdmin())return; const [roles,alerts]=await Promise.all([db.ref('admin_roles').once('value'),db.ref('security_alerts').limitToLast(20).once('value')]); const el=document.getElementById('admin-security-list'); if(el)el.innerHTML='<div class="text-[11px] font-bold text-cyan-300">Tanımlı roller / güvenlik olayları</div>'+Object.entries(roles.val()||{}).map(([uid,r])=>`<div class="text-[10px] bg-[#070e1d] rounded-lg p-2">${escapeHtml(uid)} • ${escapeHtml(r.role||'')}</div>`).join('')+Object.values(alerts.val()||{}).reverse().map(a=>`<div class="text-[10px] bg-amber-950/40 rounded-lg p-2">${escapeHtml(a.type||'Güvenlik olayı')} • ${escapeHtml(a.detail||'')}</div>`).join('');};
         window.adminSetRole=async function(){if(!isAuthorizedAdmin())return; const uid=document.getElementById('admin-role-uid').value.trim(),role=document.getElementById('admin-role-value').value;if(!uid)return showToast('UID gerekli.','error');if(uid===currentUser.uid)return showToast('Kendi rolünü buradan değiştiremezsin.','error');if(role==='none')await db.ref(`admin_roles/${uid}`).remove();else await db.ref(`admin_roles/${uid}`).set({role,by:currentUser.uid,at:Date.now()});adminLog('role_change',uid,uid,role);loadAdminSecurity();};
+        window.loadAdminMarketPrices = async function(){
+            if(!isAuthorizedAdmin()) return;
+            const el=document.getElementById('admin-market-prices'); if(!el) return;
+            el.innerHTML='<p class="text-xs text-sky-300/60">Fiyatlar yükleniyor...</p>';
+            const snap=await db.ref('market_config/prices').once('value'); const prices=snap.val()||{};
+            WRTS_MARKET_ITEMS.forEach(it=>{if(prices[it.id]!==undefined && Number.isFinite(Number(prices[it.id])) && Number(prices[it.id])>=0)it.price=Number(prices[it.id]);});
+            el.innerHTML=WRTS_MARKET_ITEMS.map(it=>`<div class="flex items-center gap-2 bg-[#070e1d] border border-sky-400/20 rounded-xl p-2"><span class="text-xl">${it.icon}</span><div class="flex-1 min-w-0"><b class="text-[11px] block truncate">${escapeHtml(it.name)}</b><span class="text-[9px] text-sky-300/60">${escapeHtml(it.category)}</span></div><input id="market-price-${it.id}" type="number" min="0" max="10000000" step="1" value="${it.price}" class="w-24 bg-[#0b162b] border border-amber-400/30 rounded-lg px-2 py-1.5 text-xs text-amber-200"><button type="button" onclick="adminSaveMarketPrice('${it.id}')" class="bg-emerald-700/70 hover:bg-emerald-600 px-2.5 py-1.5 rounded-lg text-[10px] font-bold">Kaydet</button></div>`).join('');
+        };
+        window.adminSaveMarketPrice = async function(itemId){
+            if(!isAuthorizedAdmin()) return;
+            const item=WRTS_MARKET_ITEMS.find(x=>x.id===itemId); const input=document.getElementById(`market-price-${itemId}`);
+            if(!item || !input) return;
+            const price=Number(input.value);
+            if(!Number.isSafeInteger(price) || price<0 || price>10000000) return showToast('Fiyat 0-10.000.000 arasında tam sayı olmalı.','error');
+            try{ await db.ref(`market_config/prices/${itemId}`).set(price); item.price=price; adminLog('market_price',itemId,item.name,`${price} Coin`); showToast(`${item.name} fiyatı ${price} Coin olarak kaydedildi.`); loadAdminMarketPrices(); }
+            catch(err){console.error(err);showToast('Fiyat kaydedilemedi. Firebase yetkilerini kontrol et.','error');}
+        };
+
         // ==================== WRTS COIN EKONOMİSİ + MARKET ====================
         const WRTS_MARKET_ITEMS = [
             {id:'neon_frame',name:'Neon Profil Çerçevesi',icon:'🟦',category:'Çerçeve',price:500,desc:'Parlayan mavi neon çerçeve.'},
@@ -1845,7 +1871,8 @@
         window.loadWrtsMarket=async function(){
             if(!currentUser) return;
             const uid=currentUser.uid;
-            const [coinSnap,equipSnap]=await Promise.all([db.ref(`coins/${uid}`).once('value'),db.ref(`user_cosmetics/${uid}`).once('value')]);
+            const [coinSnap,equipSnap,priceSnap]=await Promise.all([db.ref(`coins/${uid}`).once('value'),db.ref(`user_cosmetics/${uid}`).once('value'),db.ref('market_config/prices').once('value')]);
+            const priceOverrides=priceSnap.val()||{}; WRTS_MARKET_ITEMS.forEach(it=>{if(Number.isFinite(Number(priceOverrides[it.id])) && Number(priceOverrides[it.id])>=0) it.price=Number(priceOverrides[it.id]);});
             const coinData=coinSnap.val()||{}, balance=Number(coinData.balance)||0, inventory=coinData.inventory||{}, equipped=equipSnap.val()||{};
             const b=document.getElementById('market-balance'); if(b)b.innerHTML=`<span class="text-amber-300 font-black text-lg">🪙 ${balance.toLocaleString('tr-TR')} Coin</span>`;
             ['all','inventory'].forEach(t=>{const el=document.getElementById('market-tab-'+t);if(el)el.className=(wrtsMarketTab===t?'bg-amber-500/20 border border-amber-400/50 text-amber-200':'bg-[#070e1d] border border-sky-400/20 text-sky-100')+' rounded-lg px-3 py-2 text-xs font-bold';});
@@ -2003,6 +2030,7 @@
                 live: loadAdminLive,
                 tournaments: loadAdminTournaments,
                 rewards: loadAdminRewards,
+                market: loadAdminMarketPrices,
                 system: loadAdminSystemState,
                 security: loadAdminSecurity,
                 bot: wrtsBotLoadReports
@@ -2098,7 +2126,7 @@
                                 ? `<button type="button" onclick="adminToggleMuteUser('${eUid}', '${safeName}', false)" class="bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-200 border border-emerald-400/40 px-2 py-1 rounded-lg text-[10px] font-bold">🔊 Susturmayı Kaldır</button>`
                                 : `<button type="button" onclick="adminToggleMuteUser('${eUid}', '${safeName}', true)" class="bg-orange-700/70 hover:bg-orange-600 text-white px-2 py-1 rounded-lg text-[10px] font-bold">🔇 Sustur</button>`}
                             <button type="button" onclick="adminToggleUserDetail('${eUid}')" class="bg-sky-900/70 hover:bg-sky-800 text-cyan-200 border border-sky-400/30 px-2 py-1 rounded-lg text-[10px] font-bold">ℹ️ Detay</button>
-                            <button type="button" onclick="adminFreezeUser('${eUid}', '${safeName}')" class="bg-orange-700/60 text-orange-100 px-2 py-1 rounded-lg text-[10px] font-bold">❄️ Dondur</button>
+                            <button type="button" onclick="adminFreezeUser('${eUid}', '${safeName}')" class="bg-orange-700/60 text-orange-100 px-2 py-1 rounded-lg text-[10px] font-bold"> Dondur</button>
                             <button type="button" onclick="adminUnfreezeUser('${eUid}', '${safeName}')" class="bg-emerald-700/60 text-emerald-100 px-2 py-1 rounded-lg text-[10px] font-bold">🔥 Dondurmayı Kaldır</button>
                             <button type="button" onclick="adminUserNote('${eUid}', '${safeName}')" class="bg-indigo-700/60 text-indigo-100 px-2 py-1 rounded-lg text-[10px] font-bold">📝 Not</button>
                         </div>
@@ -2889,7 +2917,7 @@
                     toggleBtn.textContent = '🎉';
                     toggleBtn.classList.add('ring-2', 'ring-cyan-400');
                 } else if (nextMessageEffect === 'glow') {
-                    toggleBtn.textContent = '❄️';
+                    toggleBtn.textContent = '';
                     toggleBtn.classList.add('ring-2', 'ring-cyan-400');
                 } else {
                     toggleBtn.textContent = '✨';
@@ -3035,7 +3063,7 @@
 
                 const badges = [];
                 if (msgs >= 10) badges.push('💬 Aktif Konuşmacı');
-                if (msgs >= 50) badges.push('❄️ Kış Sohbet Ustası');
+                if (msgs >= 50) badges.push(' Kış Sohbet Ustası');
                 if (tier.lp >= 100) badges.push('🥈 Gümüş Lig');
                 if (tier.lp >= 250) badges.push('🥇 Altın Lig');
                 if (tier.lp >= 500) badges.push('💎 Elmas Lig');
@@ -5613,6 +5641,7 @@
 
         window.openUserProfile = function(uid) {
             if (!uid) return;
+            closeModal('users-modal');
             if (uid === WRTS_BOT_ID) {
                 document.getElementById('up-avatar').src = WRTS_BOT_AVATAR;
                 document.getElementById('up-name').textContent = WRTS_BOT_NAME;
@@ -5845,7 +5874,7 @@
             "https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif",
             "https://media.giphy.com/media/26u4cqiYI30juCOGY/giphy.gif"
         ];
-        const DEFAULT_STICKERS = ["❄️", "⛄", "🎿", "🧣", "🔥", "🎉", "🥶", "💎", "😎"];
+        const DEFAULT_STICKERS = ["", "⛄", "🎿", "🧣", "🔥", "🎉", "🥶", "💎", "😎"];
 
         function getSavedGifs() {
             if (!currentUser) return DEFAULT_GIFS;
@@ -6051,24 +6080,48 @@
         };
 
         // ==================== MESAJ İŞLEMLERİ ====================
-        window.toggleReaction = (room, key, emoji) => {
+        // Tepki bırak / kendi tepkisini geri çek
+        window.toggleReaction = async (room, key, emoji) => {
+            if (!currentUser || !emoji || String(emoji).length > 12) return;
             const ref = db.ref(`odalar/${room}/${key}/reactions/${emoji}/${currentUser.uid}`);
-            ref.once('value', s => s.exists() ? ref.remove() : ref.set(true));
-        };
-        window.deleteMessage = (room, key) => {
-            db.ref(`odalar/${room}/${key}`).remove().then(() => showToast("Mesaj silindi."));
+            try {
+                const snap = await ref.once('value');
+                if (snap.exists()) await ref.remove();
+                else await ref.set(true);
+            } catch (err) { console.error('Reaction error:', err); showToast('Emoji işlemi yapılamadı.', 'error'); }
         };
 
-        window.startEditMessage = (key, encodedOldText) => {
-            const oldText = decodeURIComponent(encodedOldText);
-            editingMessageKey = key; replyingTo = null;
-            document.getElementById('preview-mode-title').textContent = "Düzenleniyor:";
-            document.getElementById('reply-preview-text').textContent = oldText;
-            document.getElementById('reply-preview-bar').classList.remove('hidden');
-            const inp = document.getElementById('msg-input');
-            inp.value = oldText;
-            inp.focus();
-            document.getElementById('msg-send-btn').textContent = "Güncelle";
+        // Mesaj silme: yalnızca mesaj sahibi veya yetkili yönetici
+        window.deleteMessage = async (room, key) => {
+            if (!currentUser || !confirm('Bu mesajı silmek istediğine emin misin?')) return;
+            try {
+                const ref = db.ref(`odalar/${room}/${key}`);
+                const snap = await ref.once('value');
+                const msg = snap.val();
+                if (!msg) return showToast('Mesaj zaten silinmiş.', 'error');
+                if (msg.uid !== currentUser.uid && !isAuthorizedAdmin()) return showToast('Bu mesajı silme yetkin yok.', 'error');
+                await ref.remove();
+                showToast('Mesaj silindi.');
+            } catch (err) { console.error('Delete message error:', err); showToast('Mesaj silinemedi.', 'error'); }
+        };
+
+        // Düzenleme alanını yalnızca kendi yazılı mesajlarında aç
+        window.startEditMessage = async (key, encodedOldText) => {
+            if (!currentUser) return;
+            try {
+                const snap = await db.ref(`odalar/${currentRoom}/${key}`).once('value');
+                const msg = snap.val();
+                if (!msg || msg.uid !== currentUser.uid || msg.type !== 'text') return showToast('Bu mesajı düzenleyemezsin.', 'error');
+                const oldText = msg.mesaj || decodeURIComponent(encodedOldText || '');
+                editingMessageKey = key; replyingTo = null;
+                document.getElementById('preview-mode-title').textContent = 'Düzenleniyor:';
+                document.getElementById('reply-preview-text').textContent = oldText;
+                document.getElementById('reply-preview-bar').classList.remove('hidden');
+                const inp = document.getElementById('msg-input');
+                inp.value = oldText;
+                inp.focus();
+                document.getElementById('msg-send-btn').textContent = 'Güncelle';
+            } catch (err) { console.error('Edit message error:', err); showToast('Mesaj düzenleme açılamadı.', 'error'); }
         };
         window.startReply = (key, encodedName, encodedText) => {
             const name = decodeURIComponent(encodedName);
@@ -6214,10 +6267,10 @@
                 body = `${md.name} para attı: <b>${res}</b>`;
             } else if (cmd === '/kartopu' || cmd === '/snowball') {
                 const target = arg ? escapeHtml(filterBadWords(arg)) : 'ortaya';
-                title = '❄️ Kartopu Savaşı';
+                title = ' Kartopu Savaşı';
                 body = `${md.name}, <b>${target}</b> doğru dev bir kartopu fırlattı! 💥`;
             } else if (cmd === '/8ball' || cmd === '/kure') {
-                const answers = ['Kesinlikle evet! ✨', 'Görünüşe göre evet ❄️', 'Şu an belirsiz, tekrar sor 🔮', 'Pek sanmıyorum 😅', 'Kesinlikle hayır! 🚫', 'Yıldızlar evet diyor 🌟'];
+                const answers = ['Kesinlikle evet! ✨', 'Görünüşe göre evet ', 'Şu an belirsiz, tekrar sor 🔮', 'Pek sanmıyorum 😅', 'Kesinlikle hayır! 🚫', 'Yıldızlar evet diyor 🌟'];
                 const pick = answers[Math.floor(Math.random() * answers.length)];
                 title = '🔮 Sihirli Kış Küresi';
                 body = `${arg ? `<i>"${escapeHtml(filterBadWords(arg))}"</i><br>` : ''}Cevap: <b>${pick}</b>`;
@@ -6261,8 +6314,19 @@
             hideSlashAndMentionBars();
 
             if (editingMessageKey) {
-                db.ref(`odalar/${currentRoom}/${editingMessageKey}`).update({ mesaj: filterBadWords(rawText), edited: true });
-                cancelReplyOrEdit(); showToast("Mesaj güncellendi."); return;
+                const editKey = editingMessageKey;
+                const editRef = db.ref(`odalar/${currentRoom}/${editKey}`);
+                editRef.once('value').then(snap => {
+                    const oldMsg = snap.val();
+                    if (!oldMsg || oldMsg.uid !== currentUser.uid || oldMsg.type !== 'text') {
+                        showToast('Bu mesajı düzenleme yetkin yok.', 'error');
+                        cancelReplyOrEdit();
+                        return;
+                    }
+                    return editRef.update({ mesaj: filterBadWords(rawText), edited: true, editedAt: Date.now() })
+                        .then(() => { cancelReplyOrEdit(); showToast('Mesaj güncellendi.'); });
+                }).catch(err => { console.error('Message update error:', err); showToast('Mesaj güncellenemedi.', 'error'); });
+                return;
             }
 
             if (tryHandleSlashCommand(rawText, md)) {
@@ -6529,7 +6593,7 @@
                         </div>
                         <div id="menu-${key}" class="hidden winter-card border border-sky-400/40 rounded-xl p-1 gap-1 mt-1 z-30 shadow-xl items-center flex-wrap">
                             <button type="button" onclick="toggleReaction('${room}', '${key}', '❤️')" class="hover:bg-sky-900/60 p-1 rounded text-xs">❤️</button>
-                            <button type="button" onclick="toggleReaction('${room}', '${key}', '❄️')" class="hover:bg-sky-900/60 p-1 rounded text-xs">❄️</button>
+                            <button type="button" onclick="toggleReaction('${room}', '${key}', '')" class="hover:bg-sky-900/60 p-1 rounded text-xs"></button>
                             <button type="button" onclick="toggleReaction('${room}', '${key}', '😂')" class="hover:bg-sky-900/60 p-1 rounded text-xs">😂</button>
                             <button type="button" onclick="startReply('${key}', '${encName}', '${encText}'); toggleMsgMenu('${key}')" class="text-[10px] bg-sky-950 px-2 py-0.5 rounded font-bold text-cyan-300">Yanıtla</button>
                             <button type="button" onclick="pinMessage('${room}', '${key}', decodeURIComponent('${encText}'), decodeURIComponent('${encName}')); toggleMsgMenu('${key}')" class="text-[10px] bg-sky-950 px-2 py-0.5 rounded font-bold text-sky-200">📌 Sabitle</button>
@@ -6587,20 +6651,24 @@
 
         let typingTimer = null;
         document.getElementById('msg-input').oninput = e => {
-            if (!currentUser || !typingRoomRef) return;
             const val = e.target.value;
             updateSlashAndMentionAutocomplete(val);
-            if (!val.trim()) {
-                typingRoomRef.child(currentUser.uid).remove();
-                clearTimeout(typingTimer);
+            clearTimeout(typingTimer);
+            if (!currentUser || !typingRoomRef) return;
+            const myTypingRef = typingRoomRef.child(currentUser.uid);
+            if (!val.trim() || editingMessageKey) {
+                myTypingRef.remove();
                 return;
             }
-            typingRoomRef.child(currentUser.uid).set({ name: getMyData().name, mode: 'typing' });
-            clearTimeout(typingTimer);
+            myTypingRef.set({ name: getMyData().name || 'Birisi', mode: 'typing', at: Date.now() });
             typingTimer = setTimeout(() => {
                 if (typingRoomRef && currentUser) typingRoomRef.child(currentUser.uid).remove();
-            }, 2200);
+            }, 2500);
         };
+        window.addEventListener('beforeunload', () => {
+            clearTimeout(typingTimer);
+            if (typingRoomRef && currentUser) typingRoomRef.child(currentUser.uid).remove();
+        });
 
         document.getElementById('upload-avatar-file').onchange = e => {
             const file = e.target.files[0]; if (!file) return;
