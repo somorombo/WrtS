@@ -6714,5 +6714,470 @@
             auth.signOut().then(() => window.location.reload());
         };
     </script>
+<script>
+(function() {
+    if (typeof db === 'undefined' || typeof auth === 'undefined') return;
+
+    // =========================================================================
+    // 1. WrtS MARKET & COIN SİSTEMİ DÜZELTMESİ (0 Bakiye Hatası Çözümü)
+    // =========================================================================
+    function normalizeCoinRecord(raw) {
+        if (typeof raw === 'number' || typeof raw === 'string') {
+            return { balance: Math.max(0, Number(raw) || 0), inventory: {}, loginStreak: 0 };
+        }
+        if (!raw || typeof raw !== 'object') {
+            return { balance: 0, inventory: {}, loginStreak: 0 };
+        }
+        return {
+            ...raw,
+            balance: Math.max(0, Number(raw.balance) || 0),
+            inventory: (raw.inventory && typeof raw.inventory === 'object') ? raw.inventory : {}
+        };
+    }
+
+    window.buyMarketItem = async function(itemId) {
+        if (!currentUser) return showToast('Önce giriş yapmalısın.', 'error');
+        const item = WRTS_MARKET_ITEMS.find(x => x.id === itemId);
+        if (!item) return;
+
+        const uid = currentUser.uid;
+        try {
+            const [coinSnap, priceSnap] = await Promise.all([
+                db.ref(`coins/${uid}`).once('value'),
+                db.ref(`market_config/prices/${itemId}`).once('value')
+            ]);
+
+            const price = (priceSnap.exists() && Number.isFinite(Number(priceSnap.val())))
+                ? Math.max(0, Number(priceSnap.val()))
+                : Math.max(0, Number(item.price) || 0);
+            item.price = price;
+
+            const freshRec = normalizeCoinRecord(coinSnap.val());
+            if (freshRec.inventory[itemId]) {
+                return showToast('Bu ürüne zaten sahipsin.', 'error');
+            }
+            if (freshRec.balance < price) {
+                return showToast(`Yeterli Coin yok. Bakiye: ${freshRec.balance}, fiyat: ${price}`, 'error');
+            }
+
+            let txError = '';
+            const ref = db.ref(`coins/${uid}`);
+            const result = await ref.transaction(curr => {
+                const rec = (curr === null) ? { ...freshRec, inventory: { ...freshRec.inventory } } : normalizeCoinRecord(curr);
+                if (rec.inventory[itemId]) {
+                    txError = 'Bu ürüne zaten sahipsin.';
+                    return;
+                }
+                if (rec.balance < price) {
+                    txError = `Yeterli Coin yok. Bakiye: ${rec.balance}, fiyat: ${price}`;
+                    return;
+                }
+                return {
+                    ...rec,
+                    balance: rec.balance - price,
+                    inventory: {
+                        ...rec.inventory,
+                        [itemId]: {
+                            id: itemId,
+                            name: item.name,
+                            category: item.category,
+                            price: price,
+                            boughtAt: Date.now()
+                        }
+                    }
+                };
+            });
+
+            if (txError) return showToast(txError, 'error');
+            if (!result.committed) {
+                return showToast('Satın alma tamamlanamadı, bağlantını kontrol edip tekrar dene.', 'error');
+            }
+
+            const newBalance = normalizeCoinRecord(result.snapshot.val()).balance;
+            if (typeof addCoinHistory === 'function') {
+                await addCoinHistory(uid, -price, `${item.name} satın alındı`, newBalance, { source: 'market', itemId });
+            }
+            showToast(`${item.name} satın alındı!`);
+            if (typeof loadWrtsMarket === 'function') loadWrtsMarket();
+        } catch (err) {
+            console.error('buyMarketItem hatası:', err);
+            showToast('Satın alma hatası: ' + (err?.message || 'Firebase yazma izni/bağlantı sorunu'), 'error');
+        }
+    };
+
+    // =========================================================================
+    // 2. YÖNETİCİ PANELİNE EKLENEN 10 YENİ ÖZELLİK
+    // =========================================================================
+    const EXTRA_ADMIN_TABS = [
+        { id: 'macro', label: '⚡ Hızlı Ceza' },
+        { id: 'timeline', label: '🕒 Zaman Tüneli' },
+        { id: 'heatmap', label: '🔥 Etkinlik Isısı' },
+        { id: 'suspects', label: '🕵️ Şüpheli Kuyruk' },
+        { id: 'scheduler', label: '⏰ Zamanlı Duyuru' },
+        { id: 'bulk', label: '🎉 Toplu Ödül' },
+        { id: 'cosmetics', label: '✨ Kozmetik Denetim' },
+        { id: 'roomrules', label: '🧹 Oda Kuralları' },
+        { id: 'mediawatch', label: '📡 Canlı Yayınlar' },
+        { id: 'tags', label: '🏷️ Not & Etiket' }
+    ];
+
+    if (Array.isArray(ADMIN_TABS)) {
+        EXTRA_ADMIN_TABS.forEach(t => {
+            if (!ADMIN_TABS.some(x => x.id === t.id)) ADMIN_TABS.push(t);
+        });
+    }
+
+    const panelCard = document.querySelector('#admin-panel-modal .winter-card');
+    if (panelCard && !document.getElementById('admin-section-macro')) {
+        panelCard.insertAdjacentHTML('beforeend', `
+            <!-- 1. HIZLI CEZA MAKROSU -->
+            <div id="admin-section-macro" class="hidden space-y-2">
+                <div class="text-[11px] text-amber-300 font-bold">⚡ Kademeli Hızlı Ceza Makrosu</div>
+                <p class="text-[10px] text-sky-200/70">Uyarı geçmişine göre otomatik adım: 0→1. Uyarı, 1→15 dk Susturma, 2→1 sa Susturma, 3+→24 sa Ban.</p>
+                <div id="adm-macro-list" class="space-y-2 max-h-[54vh] overflow-y-auto"></div>
+            </div>
+
+            <!-- 2. KULLANICI ZAMAN TÜNELİ -->
+            <div id="admin-section-timeline" class="hidden space-y-2">
+                <div class="text-[11px] text-cyan-300 font-bold">🕒 Kullanıcı Ceza & İşlem Zaman Tüneli</div>
+                <div class="flex gap-1.5">
+                    <select id="adm-timeline-uid" class="flex-1 min-w-0 bg-[#070e1d] border border-sky-400/30 rounded-xl px-2.5 py-2 text-xs"></select>
+                    <button type="button" onclick="admLoadTimeline()" class="bg-sky-600 px-3 py-2 rounded-xl text-xs font-bold">Göster</button>
+                </div>
+                <div id="adm-timeline-body" class="space-y-1.5 max-h-[50vh] overflow-y-auto"></div>
+            </div>
+
+            <!-- 3. ODA ETKİNLİK & FLOOD ISI HARİTASI -->
+            <div id="admin-section-heatmap" class="hidden space-y-2">
+                <div class="flex justify-between items-center">
+                    <span class="text-[11px] text-cyan-300 font-bold">🔥 Son 15 Dakika Oda Etkinliği</span>
+                    <button type="button" onclick="admLoadHeatmap()" class="bg-sky-900/70 text-cyan-200 px-2.5 py-1 rounded-lg text-[10px] font-bold">🔄 Yenile</button>
+                </div>
+                <div id="adm-heatmap-body" class="space-y-2 max-h-[54vh] overflow-y-auto"></div>
+            </div>
+
+            <!-- 4. ŞÜPHELİ MESAJ / BAĞLANTI KUYRUĞU -->
+            <div id="admin-section-suspects" class="hidden space-y-2">
+                <div class="flex justify-between items-center">
+                    <span class="text-[11px] text-amber-300 font-bold">🕵️ Engellenen Bağlantılar & Bot Moderasyon Kayıtları</span>
+                    <button type="button" onclick="admLoadSuspects()" class="bg-sky-900/70 text-cyan-200 px-2.5 py-1 rounded-lg text-[10px] font-bold">🔄 Yenile</button>
+                </div>
+                <div id="adm-suspects-body" class="space-y-2 max-h-[54vh] overflow-y-auto"></div>
+            </div>
+
+            <!-- 5. ZAMANLI DUYURU PLANLAYICI -->
+            <div id="admin-section-scheduler" class="hidden space-y-2">
+                <div class="text-[11px] text-cyan-300 font-bold">⏰ Zamanlı Duyuru Planlayıcı</div>
+                <input id="adm-sched-text" maxlength="200" placeholder="Planlanacak duyuru metni..." class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs">
+                <div class="flex gap-1.5">
+                    <select id="adm-sched-room" class="flex-1 bg-[#070e1d] border border-sky-400/30 rounded-xl px-2.5 py-2 text-xs">
+                        <option value="__ALL__">Tüm Odalar</option>
+                        <option value="genel"># Genel</option>
+                        <option value="sohbet"># Muhabbet</option>
+                        <option value="oyun"># Oyun</option>
+                    </select>
+                    <input id="adm-sched-delay" type="number" min="1" max="1440" value="5" class="w-24 bg-[#070e1d] border border-sky-400/30 rounded-xl px-2 py-2 text-xs text-center" title="Kaç dakika sonra?">
+                    <button type="button" onclick="admAddScheduledNotice()" class="bg-amber-500 text-slate-950 px-3 py-2 rounded-xl text-xs font-black">Planla</button>
+                </div>
+                <div id="adm-sched-list" class="space-y-1.5 max-h-[42vh] overflow-y-auto"></div>
+            </div>
+
+            <!-- 6. TOPLU COIN & LP ETKİNLİK DAĞITIMI -->
+            <div id="admin-section-bulk" class="hidden space-y-2">
+                <div class="text-[11px] text-amber-300 font-bold">🎉 Çevrimiçi Kullanıcılara Toplu Ödül</div>
+                <input id="adm-bulk-reason" maxlength="80" placeholder="Etkinlik sebebi (örn: Kış Özel Etkinliği)" class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs">
+                <div class="flex gap-1.5">
+                    <input id="adm-bulk-coin" type="number" min="0" max="10000" value="50" placeholder="Coin" class="flex-1 bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs">
+                    <input id="adm-bulk-lp" type="number" min="0" max="5000" value="25" placeholder="LP" class="flex-1 bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs">
+                </div>
+                <button type="button" onclick="admSendBulkReward()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 py-2 rounded-xl text-xs font-black">Çevrimiçi Herkese Dağıt</button>
+                <div id="adm-bulk-status" class="text-[11px] text-cyan-200"></div>
+            </div>
+
+            <!-- 7. KOZMETİK & MARKET DENETİMİ -->
+            <div id="admin-section-cosmetics" class="hidden space-y-2">
+                <div class="flex justify-between items-center">
+                    <span class="text-[11px] text-cyan-300 font-bold">✨ Kuşanılan Kozmetikler & Envanter</span>
+                    <button type="button" onclick="admLoadCosmetics()" class="bg-sky-900/70 text-cyan-200 px-2.5 py-1 rounded-lg text-[10px] font-bold">🔄 Yenile</button>
+                </div>
+                <div id="adm-cosmetics-list" class="space-y-2 max-h-[54vh] overflow-y-auto"></div>
+            </div>
+
+            <!-- 8. ODA KURALLARI & OTOMATİK TEMİZLİK -->
+            <div id="admin-section-roomrules" class="hidden space-y-2">
+                <div class="text-[11px] text-cyan-300 font-bold">🧹 Oda Kuralları & Hareketsiz Oda Temizliği</div>
+                <div class="bg-[#070e1d] border border-sky-400/25 rounded-2xl p-2.5 flex items-center justify-between gap-2 text-xs">
+                    <span>30+ gün hareketsiz özel odalar</span>
+                    <button type="button" onclick="wrtsBotCleanup(false).then(() => admLoadRoomRules())" class="bg-amber-600 text-slate-950 px-2.5 py-1.5 rounded-lg text-[10px] font-black">Şimdi Temizle</button>
+                </div>
+                <div id="adm-roomrules-list" class="space-y-2 max-h-[48vh] overflow-y-auto"></div>
+            </div>
+
+            <!-- 9. CANLI GÖRÜŞME & ORTAK SİNEMA İZLEME -->
+            <div id="admin-section-mediawatch" class="hidden space-y-2">
+                <div class="flex justify-between items-center">
+                    <span class="text-[11px] text-cyan-300 font-bold">📡 Aktif Görüşmeler & Sinema Oturumları</span>
+                    <button type="button" onclick="admLoadMediaWatch()" class="bg-sky-900/70 text-cyan-200 px-2.5 py-1 rounded-lg text-[10px] font-bold">🔄 Yenile</button>
+                </div>
+                <div id="adm-mediawatch-body" class="space-y-2 max-h-[54vh] overflow-y-auto"></div>
+            </div>
+
+            <!-- 10. YÖNETİCİ NOTLARI & ETİKETLERİ -->
+            <div id="admin-section-tags" class="hidden space-y-2">
+                <div class="text-[11px] text-amber-300 font-bold">🏷️ Kullanıcı Etiketi & Yönetici Notu</div>
+                <select id="adm-tag-uid" class="w-full bg-[#070e1d] border border-sky-400/30 rounded-xl px-2.5 py-2 text-xs"></select>
+                <div class="flex gap-1.5">
+                    <select id="adm-tag-badge" class="bg-[#070e1d] border border-amber-400/30 rounded-xl px-2.5 py-2 text-xs">
+                        <option value="🟢 Güvenilir">🟢 Güvenilir</option>
+                        <option value="🟡 Takip">🟡 Takip</option>
+                        <option value="🔴 Dikkat">🔴 Dikkat</option>
+                        <option value="⭐ VIP Üye">⭐ VIP Üye</option>
+                    </select>
+                    <input id="adm-tag-note" maxlength="160" placeholder="Yönetici notu yaz..." class="flex-1 min-w-0 bg-[#070e1d] border border-sky-400/30 rounded-xl px-3 py-2 text-xs">
+                    <button type="button" onclick="admSaveTagAndNote()" class="bg-amber-500 text-slate-950 px-3 py-2 rounded-xl text-xs font-black">Kaydet</button>
+                </div>
+                <div id="adm-tags-list" class="space-y-1.5 max-h-[42vh] overflow-y-auto"></div>
+            </div>
+        `);
+    }
+
+    // 1. Hızlı Ceza Makrosu
+    window.admLoadMacro = async function() {
+        if (!isAuthorizedAdmin()) return;
+        const el = document.getElementById('adm-macro-list');
+        const [reg, warns] = await Promise.all([db.ref('users_registry').once('value'), db.ref('bot_warnings').once('value')]);
+        const wMap = warns.val() || {};
+        const users = Object.entries(reg.val() || {}).filter(([uid]) => uid !== WRTS_BOT_ID && uid !== currentUser.uid);
+        el.innerHTML = users.map(([uid, u]) => {
+            const w = Number(wMap[uid]) || 0;
+            const step = w === 0 ? '1. Uyarı Gönder' : w === 1 ? '15 dk Sustur' : w === 2 ? '1 sa Sustur' : '24 sa Banla';
+            return `<div class="bg-[#070e1d] border border-sky-400/20 rounded-xl p-2 flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0"><b class="truncate block">${escapeHtml(u.name || uid)}</b><span class="text-[10px] text-amber-300">Uyarı: ${w}</span></div>
+                <button type="button" onclick="admRunMacro('${escapeHtml(uid)}', ${w})" class="bg-amber-600/30 hover:bg-amber-600/50 border border-amber-400/40 text-amber-200 px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0">${step}</button>
+            </div>`;
+        }).join('') || '<p class="text-xs text-sky-300/60">Kullanıcı yok.</p>';
+    };
+
+    window.admRunMacro = async function(uid, currentWarns) {
+        if (!isAuthorizedAdmin()) return;
+        const name = (registryUsersData[uid] || {}).name || uid;
+        if (currentWarns === 0) {
+            await db.ref(`bot_warnings/${uid}`).set(1);
+            await db.ref(`system_warnings/${uid}`).push({ text: 'Hızlı ceza makrosu: 1. kural uyarısı.', by: 'Yönetim', at: Date.now(), seen: false });
+            adminLog('macro_warn', uid, name, '1. Uyarı');
+        } else if (currentWarns === 1) {
+            await db.ref(`bot_warnings/${uid}`).set(2);
+            await db.ref(`user_mutes/${uid}`).set({ until: Date.now() + 900000, reason: 'Kademeli ceza: 15 dk susturma', by: 'Yönetim', at: Date.now() });
+            adminLog('macro_mute15', uid, name, '15 dk susturma');
+        } else if (currentWarns === 2) {
+            await db.ref(`bot_warnings/${uid}`).set(3);
+            await db.ref(`user_mutes/${uid}`).set({ until: Date.now() + 3600000, reason: 'Kademeli ceza: 1 sa susturma', by: 'Yönetim', at: Date.now() });
+            adminLog('macro_mute60', uid, name, '1 sa susturma');
+        } else {
+            await db.ref(`banned_users/${uid}`).set({ banned: true, until: Date.now() + 86400000, reason: 'Kademeli ceza: 24 sa ban', by: 'Yönetim', at: Date.now() });
+            adminLog('macro_ban24', uid, name, '24 sa ban');
+        }
+        showToast(`${name} için kademeli işlem uygulandı.`);
+        admLoadMacro();
+    };
+
+    // 2. Zaman Tüneli
+    window.admLoadTimeline = async function() {
+        if (!isAuthorizedAdmin()) return;
+        const sel = document.getElementById('adm-timeline-uid');
+        const body = document.getElementById('adm-timeline-body');
+        if (!sel.options.length) {
+            sel.innerHTML = Object.entries(registryUsersData).filter(([u]) => u !== WRTS_BOT_ID)
+                .map(([u, d]) => `<option value="${escapeHtml(u)}">${escapeHtml(d.name || u)}</option>`).join('');
+        }
+        const uid = sel.value;
+        if (!uid) return;
+        const [sysW, notes, logs] = await Promise.all([
+            db.ref(`system_warnings/${uid}`).once('value'),
+            db.ref(`admin_user_notes/${uid}`).once('value'),
+            db.ref('admin_logs').limitToLast(100).once('value')
+        ]);
+        const items = [];
+        Object.values(sysW.val() || {}).forEach(x => items.push({ at: x.at || 0, title: '⚠️ Sistem Uyarısı', detail: x.text || '' }));
+        Object.values(notes.val() || {}).forEach(x => items.push({ at: x.at || 0, title: '📝 Yönetici Notu', detail: x.text || '' }));
+        Object.values(logs.val() || {}).filter(x => x && x.targetUid === uid).forEach(x => items.push({ at: x.at || 0, title: `🛠️ ${x.action || 'İşlem'}`, detail: x.detail || '' }));
+        items.sort((a, b) => b.at - a.at);
+        body.innerHTML = items.map(it => `<div class="bg-[#070e1d] border border-sky-400/20 rounded-xl p-2 text-[11px]"><div class="flex justify-between"><b class="text-cyan-300">${escapeHtml(it.title)}</b><span class="text-[10px] text-sky-300/60">${escapeHtml(formatDateTimeTR(it.at))}</span></div><div class="text-sky-100 mt-0.5">${escapeHtml(it.detail)}</div></div>`).join('') || '<p class="text-xs text-sky-300/60">Kayıt bulunamadı.</p>';
+    };
+
+    // 3. Oda Etkinlik Isı Haritası
+    window.admLoadHeatmap = async function() {
+        if (!isAuthorizedAdmin()) return;
+        const body = document.getElementById('adm-heatmap-body');
+        const rooms = adminAllRooms();
+        const snaps = await Promise.all(rooms.map(r => db.ref(`odalar/${r.id}`).limitToLast(100).once('value')));
+        const cutoff = Date.now() - 15 * 60000;
+        const rows = rooms.map((r, i) => {
+            let cnt = 0;
+            snaps[i].forEach(c => { if ((c.val()?.zaman || 0) >= cutoff) cnt++; });
+            return { ...r, cnt };
+        });
+        const maxCnt = Math.max(1, ...rows.map(x => x.cnt));
+        body.innerHTML = rows.map(r => {
+            const pct = Math.round((r.cnt / maxCnt) * 100);
+            return `<div class="bg-[#070e1d] border border-sky-400/20 rounded-xl p-2.5 text-xs space-y-1"><div class="flex justify-between"><b>${escapeHtml(r.label)}</b><span class="text-cyan-300 font-bold">${r.cnt} mesaj (15dk)</span></div><div class="w-full h-2 bg-[#0b162b] rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-cyan-400 to-amber-400" style="width:${pct}%"></div></div></div>`;
+        }).join('');
+    };
+
+    // 4. Şüpheli Kuyruk
+    window.admLoadSuspects = async function() {
+        if (!isAuthorizedAdmin()) return;
+        const body = document.getElementById('adm-suspects-body');
+        const [mLogs, bLinks] = await Promise.all([
+            db.ref('bot_moderation_logs').limitToLast(40).once('value'),
+            db.ref('bot_blocked_links').limitToLast(40).once('value')
+        ]);
+        const list = [];
+        Object.values(mLogs.val() || {}).forEach(x => list.push({ at: x.at || 0, tag: '🤖 Bot Moderasyon', text: `${x.name || x.uid} • ${x.reason || ''}` }));
+        Object.values(bLinks.val() || {}).forEach(x => list.push({ at: x.at || 0, tag: '🔗 Engelli Link', text: `${x.name || x.uid} • ${x.link || ''}` }));
+        list.sort((a, b) => b.at - a.at);
+        body.innerHTML = list.map(item => `<div class="bg-[#070e1d] border border-amber-400/25 rounded-xl p-2 text-[11px]"><div class="flex justify-between"><b class="text-amber-300">${escapeHtml(item.tag)}</b><span class="text-[10px] text-sky-300/60">${escapeHtml(formatDateTimeTR(item.at))}</span></div><div class="text-sky-100 break-all mt-0.5">${escapeHtml(item.text)}</div></div>`).join('') || '<p class="text-xs text-sky-300/60">Şüpheli kayıt yok.</p>';
+    };
+
+    // 5. Zamanlı Duyuru
+    window.admAddScheduledNotice = async function() {
+        if (!isAuthorizedAdmin()) return;
+        const text = (document.getElementById('adm-sched-text')?.value || '').trim();
+        const room = document.getElementById('adm-sched-room')?.value || '__ALL__';
+        const mins = Math.max(1, Math.min(1440, Number(document.getElementById('adm-sched-delay')?.value) || 5));
+        if (!text) return showToast('Duyuru metni gir.', 'error');
+        const runAt = Date.now() + mins * 60000;
+        await db.ref('scheduled_announcements').push({ text: filterBadWords(text), room, runAt, sent: false, by: getMyData().name });
+        document.getElementById('adm-sched-text').value = '';
+        showToast(`${mins} dakika sonrasına planlandı.`);
+        admLoadScheduledNotices();
+    };
+
+    window.admLoadScheduledNotices = async function() {
+        if (!isAuthorizedAdmin()) return;
+        const el = document.getElementById('adm-sched-list');
+        const snap = await db.ref('scheduled_announcements').limitToLast(20).once('value');
+        const arr = Object.entries(snap.val() || {}).reverse();
+        el.innerHTML = arr.map(([id, s]) => `<div class="bg-[#070e1d] border border-sky-400/20 rounded-xl p-2 flex justify-between items-center gap-2 text-[11px]"><div class="min-w-0"><b class="text-cyan-300 block truncate">${escapeHtml(s.text)}</b><span class="text-[10px] text-sky-300/60">${escapeHtml(s.room)} • ${s.sent ? 'Gönderildi' : formatDateTimeTR(s.runAt)}</span></div><button type="button" onclick="db.ref('scheduled_announcements/${escapeHtml(id)}').remove().then(admLoadScheduledNotices)" class="text-rose-400 font-bold text-xs">✕</button></div>`).join('') || '<p class="text-xs text-sky-300/60">Planlanmış duyuru yok.</p>';
+    };
+
+    setInterval(async () => {
+        if (!isAuthorizedAdmin()) return;
+        const snap = await db.ref('scheduled_announcements').once('value');
+        const now = Date.now();
+        snap.forEach(c => {
+            const v = c.val();
+            if (v && !v.sent && (v.runAt || 0) <= now) {
+                c.ref.update({ sent: true });
+                const payload = { text: v.text, by: v.by || 'Yönetim', time: now };
+                if (v.room === '__ALL__') {
+                    adminAllRooms().forEach(r => db.ref(`announcements/${r.id}`).set(payload));
+                } else {
+                    db.ref(`announcements/${v.room}`).set(payload);
+                }
+                showToast('⏰ Zamanlı duyuru yayınlandı!');
+            }
+        });
+    }, 15000);
+
+    // 6. Toplu Ödül
+    window.admSendBulkReward = async function() {
+        if (!isAuthorizedAdmin()) return;
+        const reason = (document.getElementById('adm-bulk-reason')?.value || 'Etkinlik Hediyesi').trim();
+        const coin = Math.max(0, Math.min(10000, Math.floor(Number(document.getElementById('adm-bulk-coin')?.value) || 0)));
+        const lp = Math.max(0, Math.min(5000, Math.floor(Number(document.getElementById('adm-bulk-lp')?.value) || 0)));
+        const onlineUids = Object.entries(activeUsersData).filter(([uid, st]) => st && st.state === 'online' && uid !== WRTS_BOT_ID).map(([uid]) => uid);
+        if (!onlineUids.length) return showToast('Şu an çevrimiçi kullanıcı yok.', 'error');
+        for (const uid of onlineUids) {
+            if (coin > 0) await db.ref(`coins/${uid}/balance`).transaction(v => (Number(v) || 0) + coin);
+            if (lp > 0) await db.ref(`leagues/${uid}/lp`).transaction(v => (Number(v) || 0) + lp);
+        }
+        adminLog('bulk_reward', '', `${onlineUids.length} kişi`, `${reason}: +${coin} Coin, +${lp} LP`);
+        document.getElementById('adm-bulk-status').textContent = `✅ ${onlineUids.length} çevrimiçi kişiye +${coin} Coin ve +${lp} LP gönderildi.`;
+        showToast('Toplu ödül dağıtıldı!');
+    };
+
+    // 7. Kozmetik Denetim
+    window.admLoadCosmetics = async function() {
+        if (!isAuthorizedAdmin()) return;
+        const el = document.getElementById('adm-cosmetics-list');
+        const snap = await db.ref('user_cosmetics').once('value');
+        const entries = Object.entries(snap.val() || {});
+        el.innerHTML = entries.map(([uid, eq]) => {
+            const uName = (registryUsersData[uid] || {}).name || uid;
+            const activeSlots = Object.entries(eq || {});
+            return `<div class="bg-[#070e1d] border border-sky-400/20 rounded-xl p-2 text-xs space-y-1"><b>${escapeHtml(uName)}</b><div class="flex flex-wrap gap-1">${activeSlots.map(([slot, itemId]) => `<button type="button" onclick="db.ref('user_cosmetics/${escapeHtml(uid)}/${escapeHtml(slot)}').remove().then(admLoadCosmetics)" class="bg-sky-950 border border-cyan-400/30 px-2 py-0.5 rounded text-[10px]">${escapeHtml(slot)}: ${escapeHtml(itemId)} ✕</button>`).join('') || '<span class="text-[10px] text-sky-300/60">Kuşanılan ürün yok</span>'}</div></div>`;
+        }).join('') || '<p class="text-xs text-sky-300/60">Kozmetik kaydı yok.</p>';
+    };
+
+    // 8. Oda Kuralları
+    window.admLoadRoomRules = function() {
+        if (!isAuthorizedAdmin()) return;
+        const el = document.getElementById('adm-roomrules-list');
+        el.innerHTML = adminAllRooms().map(r => {
+            const locked = !!roomLocksMap[r.id];
+            const slow = Number(roomSlowMap[r.id]) || 0;
+            return `<div class="bg-[#070e1d] border border-sky-400/20 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs"><div><b>${escapeHtml(r.label)}</b><div class="text-[10px] text-sky-300/70">${locked ? '🔒 Kilitli' : '🔓 Açık'} • Yavaş Mod: ${slow}sn</div></div><button type="button" onclick="adminToggleRoomLock('${escapeHtml(r.id)}').then(admLoadRoomRules)" class="bg-sky-800/70 px-2.5 py-1 rounded-lg text-[10px] font-bold">${locked ? 'Kilidi Aç' : 'Kilitle'}</button></div>`;
+        }).join('');
+    };
+
+    // 9. Canlı Yayınlar
+    window.admLoadMediaWatch = async function() {
+        if (!isAuthorizedAdmin()) return;
+        const body = document.getElementById('adm-mediawatch-body');
+        const [calls, cinema] = await Promise.all([db.ref('calls').once('value'), db.ref('music_sync').once('value')]);
+        const cVal = calls.val() || {}, mVal = cinema.val() || {};
+        const rooms = adminAllRooms();
+        body.innerHTML = rooms.map(r => {
+            const pCount = Object.keys((cVal[r.id] && cVal[r.id].participants) || {}).length;
+            const vid = mVal[r.id] && mVal[r.id].videoId;
+            return `<div class="bg-[#070e1d] border border-sky-400/20 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs"><div><b>${escapeHtml(r.label)}</b><div class="text-[10px] text-cyan-300">📹 Görüşme: ${pCount} kişi • 🎬 Sinema: ${vid ? escapeHtml(vid) : 'Yok'}</div></div><div class="flex gap-1">${vid ? `<button type="button" onclick="db.ref('music_sync/${escapeHtml(r.id)}').remove().then(admLoadMediaWatch)" class="bg-red-700/70 px-2 py-1 rounded text-[10px] font-bold">Sinema Kapat</button>` : ''}${pCount ? `<button type="button" onclick="db.ref('calls/${escapeHtml(r.id)}/participants').remove().then(admLoadMediaWatch)" class="bg-amber-700/70 px-2 py-1 rounded text-[10px] font-bold">Görüşme Bitir</button>` : ''}</div></div>`;
+        }).join('');
+    };
+
+    // 10. Not & Etiket
+    window.admSaveTagAndNote = async function() {
+        if (!isAuthorizedAdmin()) return;
+        const uid = document.getElementById('adm-tag-uid')?.value;
+        const tag = document.getElementById('adm-tag-badge')?.value || '';
+        const note = (document.getElementById('adm-tag-note')?.value || '').trim();
+        if (!uid) return;
+        await db.ref(`admin_user_tags/${uid}`).set({ tag, by: getMyData().name, at: Date.now() });
+        if (note) await db.ref(`admin_user_notes/${uid}`).push({ text: `[${tag}] ${note}`, by: getMyData().name, at: Date.now() });
+        document.getElementById('adm-tag-note').value = '';
+        showToast('Etiket ve not kaydedildi.');
+        admLoadTags();
+    };
+
+    window.admLoadTags = async function() {
+        if (!isAuthorizedAdmin()) return;
+        const sel = document.getElementById('adm-tag-uid');
+        const list = document.getElementById('adm-tags-list');
+        sel.innerHTML = Object.entries(registryUsersData).filter(([u]) => u !== WRTS_BOT_ID)
+            .map(([u, d]) => `<option value="${escapeHtml(u)}">${escapeHtml(d.name || u)}</option>`).join('');
+        const snap = await db.ref('admin_user_tags').once('value');
+        list.innerHTML = Object.entries(snap.val() || {}).map(([uid, t]) => `<div class="bg-[#070e1d] border border-amber-400/20 rounded-xl p-2 text-xs flex justify-between"><b>${escapeHtml((registryUsersData[uid] || {}).name || uid)}</b><span class="text-amber-300 font-bold">${escapeHtml(t.tag || '')}</span></div>`).join('') || '<p class="text-xs text-sky-300/60">Etiketli kullanıcı yok.</p>';
+    };
+
+    // Mevcut switchAdminTab fonksiyonunu bozmadan yeni sekmeleri bağla
+    const prevSwitchTab = window.switchAdminTab;
+    window.switchAdminTab = function(tab) {
+        if (typeof prevSwitchTab === 'function') prevSwitchTab(tab);
+        const extraLoaders = {
+            macro: admLoadMacro,
+            timeline: admLoadTimeline,
+            heatmap: admLoadHeatmap,
+            suspects: admLoadSuspects,
+            scheduler: admLoadScheduledNotices,
+            cosmetics: admLoadCosmetics,
+            roomrules: admLoadRoomRules,
+            mediawatch: admLoadMediaWatch,
+            tags: admLoadTags
+        };
+        if (extraLoaders[tab]) extraLoaders[tab]();
+    };
+})();
+</script>
+
 </body>
 </html>
