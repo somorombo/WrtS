@@ -411,7 +411,6 @@
                 <!-- SADECE YETKİLİ YÖNETİCİ HESABINDA GÖRÜNÜR -->
                 <button type="button" id="admin-panel-menu-btn" onclick="closeModal('menu-drawer-modal'); openAdminPanelPrompt();" class="hidden bg-amber-950/60 hover:bg-amber-900/70 border border-amber-400/50 p-3 rounded-2xl flex items-center gap-2 text-xs font-black text-amber-300 text-left col-span-2 transition"><span>👑</span> Yönetici Paneli</button>
 
-                <button type="button" onclick="clearAllMessagesInRoom()" class="bg-red-950/50 hover:bg-red-900/60 border border-red-500/40 p-3 rounded-2xl flex items-center gap-2 text-xs font-bold text-red-300 text-left col-span-2 transition"><span>🗑️</span> Bu Odadaki Tüm Mesajları Sil</button>
             </div>
         </div>
     </div>
@@ -464,6 +463,7 @@
                     <span class="text-[11px] text-cyan-300 font-bold" id="admin-current-room-label">Aktif Oda: # Genel</span>
                     <button type="button" onclick="loadAdminRoomMessages()" class="bg-sky-900/70 text-cyan-200 px-2.5 py-1 rounded-lg text-[10px] font-bold">🔄 Yenile</button>
                 </div>
+                <button type="button" onclick="clearAllMessagesInRoom()" class="w-full bg-red-950/70 hover:bg-red-900/80 border border-red-500/50 text-red-200 px-3 py-2.5 rounded-xl text-xs font-black">🗑️ Aktif odadaki tüm mesajları yönetici olarak sil</button>
                 <div id="admin-messages-list" class="space-y-1.5 max-h-[56vh] overflow-y-auto pr-1"></div>
             </div>
 
@@ -704,6 +704,7 @@
             <div class="flex flex-col items-center gap-2">
                 <img id="up-avatar" src="" class="w-20 h-20 rounded-full object-cover border-2 border-sky-400 shadow-xl">
                 <h3 id="up-name" class="font-black text-lg text-sky-50 mt-1"></h3>
+                <div id="up-cosmetics" class="flex flex-wrap justify-center gap-1"></div>
                 <span id="up-league-badge" class="bg-sky-500/15 border border-sky-400/40 text-cyan-300 px-2.5 py-0.5 rounded-full text-[11px] font-bold">🥉 Bronz • 0 LP</span>
                 <span id="up-live-status" class="hidden bg-cyan-500/20 border border-cyan-400/40 text-sky-100 px-2.5 py-0.5 rounded-full text-[11px] font-bold"></span>
                 <span id="up-bio" class="text-xs text-sky-300 italic">WrtS Kullanıcısı</span>
@@ -6588,8 +6589,8 @@
                 row.innerHTML = `
                     <img src="${avatarSrc}" onclick="openUserProfile('${escapeHtml(data.uid)}')" class="w-8 h-8 rounded-full object-cover shrink-0 mt-1 border border-sky-400/40 cursor-pointer">
                     <div class="max-w-[78%] flex flex-col ${isMe ? 'items-end' : 'items-start'} relative">
-                        <div class="flex items-center gap-1.5 mb-0.5 px-1 flex-wrap ${isMe ? 'justify-end' : ''}">
-                            <span onclick="openUserProfile('${escapeHtml(data.uid)}')" class="text-[11px] font-bold ${isBot ? 'text-cyan-300' : 'text-sky-200'} cursor-pointer hover:underline">${escapeHtml(data.isim)}</span>
+                        <div class="wrts-sender-line flex items-center gap-1.5 mb-0.5 px-1 flex-wrap ${isMe ? 'justify-end' : ''}">
+                            <span onclick="openUserProfile('${escapeHtml(data.uid)}')" class="wrts-sender-name text-[11px] font-bold ${isBot ? 'text-cyan-300' : 'text-sky-200'} cursor-pointer hover:underline">${escapeHtml(data.isim)}</span>
                             ${liveBadgeHTML}
                             <span class="text-[9px] text-sky-300/60">${time}</span>
                         </div>
@@ -6610,7 +6611,7 @@
                             <button type="button" onclick="startReply('${key}', '${encName}', '${encText}'); toggleMsgMenu('${key}')" class="text-[10px] bg-sky-950 px-2 py-0.5 rounded font-bold text-cyan-300">Yanıtla</button>
                             <button type="button" onclick="pinMessage('${room}', '${key}', decodeURIComponent('${encText}'), decodeURIComponent('${encName}')); toggleMsgMenu('${key}')" class="text-[10px] bg-sky-950 px-2 py-0.5 rounded font-bold text-sky-200">📌 Sabitle</button>
                             ${(isMe && data.type === 'text') ? `<button type="button" onclick="startEditMessage('${key}', '${encText}'); toggleMsgMenu('${key}')" class="text-[10px] bg-sky-950 px-2 py-0.5 rounded font-bold text-sky-200">Düzenle</button>` : ''}
-                            ${(isMe || isAuthorizedAdmin()) ? `<button type="button" onclick="deleteMessage('${room}', '${key}')" class="text-[10px] bg-red-950 text-red-400 px-2 py-0.5 rounded font-bold">Sil</button>` : ''}
+                            ${isMe ? `<button type="button" onclick="deleteMessage('${room}', '${key}')" class="text-[10px] bg-red-950 text-red-400 px-2 py-0.5 rounded font-bold">Sil</button>` : ''}
                             ${(!isMe && !isBot) ? `<button type="button" onclick="reportMessageEnc('${room}', '${key}', '${encText}', '${encName}', '${escapeHtml(data.uid || '')}')" class="text-[10px] bg-amber-950 text-amber-300 px-2 py-0.5 rounded font-bold">🚩 Şikayet</button>` : ''}
                         </div>
                         <div id="react-${key}" class="flex flex-wrap gap-1 mt-1 px-1">${reactHTML}</div>
@@ -7176,6 +7177,154 @@
         };
         if (extraLoaders[tab]) extraLoaders[tab]();
     };
+})();
+</script>
+
+
+<style id="wrts-mobile-redesign">
+:root{--wrts-ink:#080d1b;--wrts-panel:#101a2d;--wrts-line:rgba(125,211,252,.16);--wrts-accent:#38bdf8}
+*{-webkit-tap-highlight-color:transparent}
+html,body{height:100%;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{background:radial-gradient(ellipse at 50% -12%,#17365b 0%,#0a1224 42%,#050914 100%)!important;color:#eef7ff;letter-spacing:.005em}
+.winter-glass{background:rgba(9,17,33,.88)!important;backdrop-filter:blur(22px)!important;border-color:var(--wrts-line)!important}
+.winter-card{background:linear-gradient(145deg,rgba(18,31,53,.98),rgba(8,16,31,.98))!important;border-color:var(--wrts-line)!important;box-shadow:0 14px 38px rgba(0,0,0,.22)}
+button{transition:transform .16s ease,filter .16s ease,background .16s ease;border-radius:13px}
+button:active{transform:scale(.97)}
+input,textarea,select{border-radius:13px!important;min-height:42px}
+#login-screen{background:radial-gradient(ellipse at 50% 0%,#183a61 0%,#080e1d 55%,#040711 100%)!important;backdrop-filter:none}
+#login-screen>div{border:1px solid rgba(125,211,252,.2)!important;background:linear-gradient(155deg,rgba(18,34,59,.98),rgba(7,14,28,.98))!important;border-radius:30px!important;padding:26px!important;box-shadow:0 24px 80px rgba(0,0,0,.48)!important}
+#login-screen h1{font-size:38px!important;letter-spacing:.16em!important}
+#main-header{padding:10px 14px!important;min-height:60px;background:rgba(7,14,28,.9)!important;border-color:var(--wrts-line)!important}
+#top-rooms-bar{padding:9px 12px!important;background:rgba(10,19,36,.78)!important}
+#top-rooms-list button{padding:8px 13px!important;border-radius:999px!important;font-size:11px!important}
+#messages{padding:16px 13px 20px!important;gap:13px!important;scrollbar-width:none}
+.message-row{animation:wrtsMsgIn .2s ease-out;gap:9px!important}
+@keyframes wrtsMsgIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.message-row>img{width:36px!important;height:36px!important;border:2px solid rgba(56,189,248,.38)!important;box-shadow:0 3px 12px #0005}
+.message-row>div{max-width:min(84%,520px)!important}
+.message-row [id^="bubble-"]{border-radius:19px!important;padding:11px 13px!important;box-shadow:0 6px 20px rgba(0,0,0,.16)!important;overflow-wrap:anywhere}
+.message-row [id^="menu-"]{background:#111e34!important;border:1px solid rgba(125,211,252,.2)!important;border-radius:15px!important;padding:7px!important;box-shadow:0 12px 30px #0008!important}
+#main-footer{padding:10px 10px calc(10px + env(safe-area-inset-bottom))!important;background:rgba(7,14,28,.96)!important;border-color:var(--wrts-line)!important}
+#msg-form{gap:7px!important}
+#msg-input{height:44px!important;background:#101c31!important;border:1px solid rgba(125,211,252,.2)!important;padding:10px 13px!important;font-size:14px!important}
+#msg-send-btn{height:44px!important;padding:0 17px!important;border-radius:14px!important}
+#tools-toggle-btn,#effect-toggle-btn,#walkie-talkie-btn{width:40px!important;height:40px!important;border-radius:14px!important}
+#typing-indicator{padding-left:15px!important}
+#menu-drawer-modal>div,#admin-panel-modal>div,#wrts-market-modal>div,#profile-modal>div,#user-profile-modal>div{border-radius:25px!important;border:1px solid rgba(125,211,252,.2)!important}
+#menu-drawer-modal .grid button{min-height:54px!important;border-radius:16px!important;padding:12px!important}
+#admin-panel-modal{align-items:flex-end!important;padding:0!important}
+#admin-panel-modal>div{width:100%!important;max-width:760px!important;max-height:94dvh!important;border-radius:25px 25px 0 0!important;padding:17px 14px calc(18px + env(safe-area-inset-bottom))!important}
+#admin-tabs{position:sticky;top:0;z-index:4;padding:6px!important;background:#091426!important}
+#admin-tabs button{padding:9px 12px!important;border-radius:12px!important}
+#wrts-market-modal{align-items:flex-end!important;padding:0!important}
+#wrts-market-modal>div{width:100%!important;max-width:760px!important;max-height:94dvh!important;border-radius:25px 25px 0 0!important;padding:18px 14px calc(20px + env(safe-area-inset-bottom))!important}
+#wrts-market-items>div{border-radius:18px!important;background:linear-gradient(145deg,#14233b,#0a1427)!important;border-color:rgba(125,211,252,.18)!important}
+#market-balance{border-radius:17px!important;background:linear-gradient(120deg,#35250d,#171c2b)!important}
+#toast-container{top:calc(12px + env(safe-area-inset-top))!important;right:12px!important}
+#announcement-bar,#pinned-bar,#dm-banner{padding:10px 13px!important}
+@media(min-width:700px){#messages{padding:22px!important}#main-footer{padding:13px!important}#admin-panel-modal{align-items:center!important;padding:14px!important}#admin-panel-modal>div{border-radius:25px!important;max-height:90vh!important}#wrts-market-modal{align-items:center!important;padding:14px!important}#wrts-market-modal>div{border-radius:25px!important;max-height:90vh!important}}
+@media(max-width:430px){#main-header{gap:5px!important}#main-header button{min-width:34px}#main-header .text-base{font-size:14px!important}#top-rooms-bar .max-w-4xl{gap:6px}#top-rooms-bar span{font-size:9px}#msg-form #effect-toggle-btn{display:none}#msg-input{min-width:0}#msg-send-btn{padding:0 12px!important;font-size:12px!important}.message-row>div{max-width:87%!important}#menu-drawer-modal{align-items:flex-end!important;padding:0!important}#menu-drawer-modal>div{width:100%!important;max-width:none!important;max-height:88dvh!important;border-radius:25px 25px 0 0!important;padding:19px 14px calc(18px + env(safe-area-inset-bottom))!important}}
+</style>
+<script id="wrts-feature-fixes">
+(function(){
+  if(!window.db || !window.auth) return;
+  const cosmeticSlots={ 'Çerçeve':'frame','İsim Rengi':'nameColor','Rozet':'badge','Profil':'profile','Arka Plan':'background','Avatar Efekti':'avatarEffect','Unvan':'title' };
+  const cosmeticCache={};
+  const itemById=id=>(typeof WRTS_MARKET_ITEMS!=='undefined'?WRTS_MARKET_ITEMS:[]).find(x=>x.id===id);
+  const cosmeticColor=id=>({neon_frame:'#38bdf8',gold_frame:'#fbbf24',rainbow_frame:'#d946ef',blue_name:'#38bdf8',gold_name:'#fbbf24',purple_name:'#c084fc',rainbow_name:'#f0abfc'}[id]||'');
+  async function readCosmetics(uid){
+    if(!uid)return {};
+    if(!cosmeticCache[uid]) cosmeticCache[uid]=db.ref('user_cosmetics/'+uid).once('value').then(s=>s.val()||{}).catch(()=>({}));
+    return cosmeticCache[uid];
+  }
+  function cosmeticsMarkup(eq){
+    const labels=[];
+    Object.entries(eq||{}).forEach(([slot,id])=>{const item=itemById(id);if(item)labels.push({slot,item});});
+    return labels.map(({slot,item})=>{
+      const color=slot==='frame'?'border-amber-300 text-amber-200':slot==='badge'?'border-fuchsia-300 text-fuchsia-200':slot==='title'?'border-cyan-300 text-cyan-200':'border-sky-300/50 text-sky-200';
+      return `<span class="inline-flex items-center gap-1 border ${color} bg-slate-950/70 px-2 py-0.5 rounded-full text-[9px] font-bold">${item.icon||'✦'} ${escapeHtml(item.name)}</span>`;
+    }).join('');
+  }
+  window.wrtsRefreshCosmeticCache=function(uid){delete cosmeticCache[uid];};
+  // Mesaj sahibi dışında normal sohbet menüsünde silme eylemi gösterilmez.
+  const oldDelete=window.deleteMessage;
+  window.deleteMessage=async function(room,key){
+    if(!currentUser)return;
+    const snap=await db.ref(`odalar/${room}/${key}`).once('value');
+    const msg=snap.val();
+    if(!msg)return showToast('Mesaj zaten silinmiş.','error');
+    if(msg.uid!==currentUser.uid)return showToast('Yalnızca kendi mesajını silebilirsin.','error');
+    if(!confirm('Kendi mesajını silmek istiyor musun?'))return;
+    try{await db.ref(`odalar/${room}/${key}`).remove();showToast('Mesajın silindi.');}
+    catch(e){console.error(e);showToast('Mesaj silinemedi.','error');}
+  };
+  // Toplu oda temizleme artık yalnızca yetkili yönetici panelinden çalışır.
+  window.clearAllMessagesInRoom=async function(){
+    if(typeof isAuthorizedAdmin!=='function'||!isAuthorizedAdmin())return showToast('Bu işlem yalnızca yöneticiye açık.','error');
+    if(!document.getElementById('admin-panel-modal')||document.getElementById('admin-panel-modal').classList.contains('hidden'))return showToast('Önce Yönetici Paneli > Mesajlar bölümünü aç.','error');
+    const label=typeof getRoomLabel==='function'?getRoomLabel(currentRoom):currentRoom;
+    if(!confirm(`${label} odasındaki TÜM mesajlar kalıcı olarak silinsin mi?`))return;
+    try{await db.ref(`odalar/${currentRoom}`).remove();if(typeof adminLog==='function')adminLog('room_clear','','',`${label} odası topluca temizlendi`);showToast('Aktif odadaki tüm mesajlar silindi.');if(typeof loadAdminRoomMessages==='function')loadAdminRoomMessages();}
+    catch(e){console.error(e);showToast('Oda temizlenemedi.','error');}
+  };
+  // Kuşanma tek bir kategori yuvasına yazılır; aynı yuva içindeki eski ürün değiştirilir.
+  window.equipMarketItem=async function(itemId){
+    if(!currentUser)return;
+    const item=itemById(itemId);if(!item)return;
+    const inv=await db.ref(`coins/${currentUser.uid}/inventory/${itemId}`).once('value');
+    if(!inv.exists())return showToast('Bu ürün envanterinde yok.','error');
+    const slot=cosmeticSlots[item.category]||'other';
+    try{
+      await db.ref(`user_cosmetics/${currentUser.uid}/${slot}`).set(itemId);
+      delete cosmeticCache[currentUser.uid];
+      showToast(`${item.name} kuşanıldı! Profiline ve mesajlarına yansıtılıyor.`);
+      await loadWrtsMarket();
+      // Açık profil/mesaj görünümü güncellensin.
+      if(typeof loadUserDataToUI==='function')loadUserDataToUI();
+      document.querySelectorAll('.message-row').forEach(row=>{
+        const uid=row.dataset.senderUid;if(uid===currentUser.uid)applyMessageCosmetics(row,uid);
+      });
+    }catch(e){console.error(e);showToast('Ürün kuşanılamadı.','error');}
+  };
+  async function applyMessageCosmetics(row,uid){
+    if(!row||!uid)return;
+    const eq=await readCosmetics(uid);if(!row.isConnected)return;
+    const nameLine=row.querySelector('.wrts-sender-line');if(!nameLine)return;
+    let holder=nameLine.querySelector('.wrts-cosmetics');
+    if(!holder){holder=document.createElement('span');holder.className='wrts-cosmetics inline-flex flex-wrap gap-1';nameLine.appendChild(holder);}
+    holder.innerHTML=cosmeticsMarkup(eq);
+    const nameEl=nameLine.querySelector('.wrts-sender-name');
+    const nameColor=itemById(eq.nameColor);
+    if(nameEl&&nameColor&&cosmeticColor(eq.nameColor))nameEl.style.color=cosmeticColor(eq.nameColor);
+    else if(nameEl)nameEl.style.removeProperty('color');
+    const frame=itemById(eq.frame);const frameColor=cosmeticColor(eq.frame);const avatar=row.querySelector('img');
+    if(avatar){avatar.style.borderColor=frameColor||'';avatar.style.boxShadow=frame?'0 0 0 2px '+(frameColor||'#fbbf24')+',0 0 16px '+(frameColor||'#fbbf24')+'55':'';}
+  }
+  // Mesaj çizim fonksiyonunun oluşturduğu satırlara gönderen UID'si ve kozmetik alanı ekle.
+  const msgObserver=new MutationObserver(records=>records.forEach(rec=>rec.addedNodes.forEach(node=>{
+    if(node.nodeType!==1||!node.classList?.contains('message-row'))return;
+    const name=node.querySelector('span[onclick^="openUserProfile"]');
+    const match=name?.getAttribute('onclick')?.match(/openUserProfile\('([^']+)'\)/);
+    if(!match)return;
+    node.dataset.senderUid=match[1];
+    if(name){name.classList.add('wrts-sender-name');const line=name.parentElement;line?.classList.add('wrts-sender-line');}
+    applyMessageCosmetics(node,match[1]);
+  })));
+  const msgRoot=document.getElementById('messages');if(msgRoot)msgObserver.observe(msgRoot,{childList:true});
+  // Kullanıcı profilinde aktif unvan/rozet/çerçeve görünümü.
+  const profileObserver=new MutationObserver(()=>{
+    const avatar=document.getElementById('up-avatar');const name=document.getElementById('up-name');const holder=document.getElementById('up-cosmetics');
+    if(!avatar||!name||!holder||!avatar.src)return;
+    const uidMatch=(document.getElementById('up-actions')?.innerHTML||'').match(/startDMWith\('([^']+)'/);
+    const uid=uidMatch?.[1];if(!uid)return;
+    readCosmetics(uid).then(eq=>{holder.innerHTML=cosmeticsMarkup(eq);const frame=itemById(eq.frame);avatar.style.borderColor=cosmeticColor(eq.frame)||'';const title=itemById(eq.title);if(title&&!holder.querySelector('[data-title]')){const el=document.createElement('span');el.dataset.title='1';el.className='w-full text-[11px] text-amber-200 font-black';el.textContent=title.name;holder.appendChild(el);}});
+  });
+  const profileActions=document.getElementById('up-actions');if(profileActions)profileObserver.observe(profileActions,{childList:true,subtree:true});
+  // Kuşanılmış ürün butonu belirgin ve durum etiketi doğru; kullanıcı tekrar basarsa aynı ürün çıkarılır.
+  const oldLoad=window.loadWrtsMarket;
+  if(typeof oldLoad==='function'){
+    window.loadWrtsMarket=async function(){await oldLoad();const list=document.getElementById('wrts-market-items');if(!list)return;list.querySelectorAll('button').forEach(btn=>{if(btn.textContent.trim()==='Kuşanıldı'){btn.disabled=true;btn.classList.add('opacity-90','ring-1','ring-emerald-300');btn.title='Bu ürün şu anda aktif';}});};
+  }
 })();
 </script>
 
