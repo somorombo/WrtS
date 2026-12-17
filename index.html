@@ -8,6 +8,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
     <script src="https://www.youtube.com/iframe_api"></script>
     <style>
         :root {
@@ -223,8 +224,8 @@
                     <button type="button" onclick="openModal('privacy-modal')" class="text-cyan-300 underline font-bold text-[10px]">Detaylar</button>
                 </div>
                 <p class="leading-relaxed text-[10px] text-sky-200/75">
-                    • E-posta ve şifre bilgileriniz Firebase Authentication ile şifrelenerek korunur.<br>
-                    • Kişisel verileriniz üçüncü taraflarla paylaşılmaz veya reklam amaçlı satılmaz.<br>
+                    • Giriş işlemleri Firebase Authentication üzerinden yürütülür; şifreniz uygulama veritabanında tutulmaz.<br>
+                    • Veriler hizmetin çalışması, güvenlik ve yasal yükümlülükler için işlenebilir; ayrıntılar Gizlilik Politikası’nda açıklanmalıdır.<br>
                     • Hesabınızı ve verilerinizi dilediğiniz an Ayarlar menüsünden kalıcı olarak silebilirsiniz.
                 </p>
             </div>
@@ -240,7 +241,7 @@
             </div>
             <div class="space-y-2.5 text-sky-100/85 leading-relaxed">
                 <p><b class="text-cyan-300">1. Toplanan Bilgiler:</b> Yalnızca giriş için kullandığınız e-posta adresi, seçtiğiniz görünen ad, profil fotoğrafı ve sohbet içerikleri hizmetin çalışması amacıyla işlenir.</p>
-                <p><b class="text-cyan-300">2. İletişim Güvenliği:</b> Tüm veri aktarımı SSL/TLS ile şifrelenir. Sesli ve görüntülü görüşmeler eşler arası (WebRTC) bağlantı üzerinden gerçekleşir.</p>
+                <p><b class="text-cyan-300">2. İletişim Güvenliği:</b> Firebase bağlantıları HTTPS/TLS üzerinden kurulur. WebRTC görüşmeleri eşler arası bağlantı kullanabilir; bağlantı ve sinyal verileri hizmet sağlayıcıları üzerinden işlenebilir.</p>
                 <p><b class="text-cyan-300">3. Kullanıcı Kontrolü:</b> Profil ayarlarından görünen adınızı, biyografinizi değiştirebilir veya <b>2 Adımlı Hesap Silme</b> ile tüm kayıtlarınızı kalıcı olarak kaldırabilirsiniz.</p>
             </div>
             <button type="button" onclick="closeModal('privacy-modal')" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 py-2 rounded-xl font-bold text-white">Anladım</button>
@@ -1289,7 +1290,7 @@
         const WRTS_BOT_NAME = 'WrtS Chat Bot';
         const WRTS_BOT_AVATAR = 'https://ui-avatars.com/api/?name=WB&background=0ea5e9&color=050811&bold=true';
         const ADMIN_ALLOWED_EMAIL = 'efeurasefecan10@gmail.com';
-        const ADMIN_PANEL_PASS = '220413';
+        // Admin işlemleri sunucu tarafında custom claim ile doğrulanmalıdır.
         let activeWarningKey = null;
         window.wrtsSystemFlags = { maintenance: false, readonly: false, gamesDisabled: false };
 
@@ -1491,20 +1492,14 @@
             if (!isAuthorizedAdmin()) {
                 return showToast("Bu alana erişim yetkiniz yok.", 'error');
             }
-            const inp = document.getElementById('admin-pass-input');
-            if (inp) inp.value = '';
-            openModal('admin-pass-modal');
-            setTimeout(() => inp && inp.focus(), 80);
+            openModal('admin-panel-modal');
+            switchAdminTab('users');
         };
 
         window.verifyAdminPassword = function() {
             if (!isAuthorizedAdmin()) {
                 closeModal('admin-pass-modal');
                 return showToast("Yetkisiz hesap!", 'error');
-            }
-            const val = (document.getElementById('admin-pass-input')?.value || '').trim();
-            if (val !== ADMIN_PANEL_PASS) {
-                return showToast("Yönetici şifresi hatalı!", 'error');
             }
             closeModal('admin-pass-modal');
             openModal('admin-panel-modal');
@@ -2196,6 +2191,7 @@
                             <button type="button" onclick="adminFreezeUser('${eUid}', '${safeName}')" class="bg-orange-700/60 text-orange-100 px-2 py-1 rounded-lg text-[10px] font-bold"> Dondur</button>
                             <button type="button" onclick="adminUnfreezeUser('${eUid}', '${safeName}')" class="bg-emerald-700/60 text-emerald-100 px-2 py-1 rounded-lg text-[10px] font-bold">🔥 Dondurmayı Kaldır</button>
                             <button type="button" onclick="adminUserNote('${eUid}', '${safeName}')" class="bg-indigo-700/60 text-indigo-100 px-2 py-1 rounded-lg text-[10px] font-bold">📝 Not</button>
+                            <button type="button" onclick="adminDeleteUserAccount('${eUid}', '${safeName}')" class="bg-red-800 hover:bg-red-700 text-white px-2 py-1 rounded-lg text-[10px] font-black">🗑️ Hesabı Sil</button>
                         </div>
                         <div id="admin-detail-${eUid}" class="hidden bg-[#0b162b] border border-sky-400/20 rounded-xl p-2 text-[11px] text-sky-100 space-y-1"></div>`
                         : '<span class="text-[10px] text-amber-300/80 font-semibold">👑 Yönetici Hesabı (Siz)</span>'}
@@ -3166,22 +3162,60 @@
             document.getElementById('del-step-1').classList.add('hidden');
             document.getElementById('del-step-2').classList.remove('hidden');
         };
-        window.executeAccountDeletion = function() {
-            const pass = document.getElementById('del-confirm-pass').value;
-            if (!pass) return showToast("Lütfen şifrenizi girin.", 'error');
+        async function reauthenticateCurrentUserForDeletion(user) {
+            if (!user) throw new Error('Oturum bulunamadı.');
+            const providerIds = (user.providerData || []).map(p => p.providerId);
+            if (providerIds.includes('password')) {
+                const pass = document.getElementById('del-confirm-pass').value;
+                if (!pass) throw new Error('Lütfen şifrenizi girin.');
+                const cred = firebase.auth.EmailAuthProvider.credential(user.email, pass);
+                await user.reauthenticateWithCredential(cred);
+                return;
+            }
+            if (providerIds.includes('google.com')) {
+                await user.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
+                return;
+            }
+            throw new Error('Bu giriş yöntemi için yeniden kimlik doğrulama akışı yapılandırılmalı.');
+        }
+
+        window.executeAccountDeletion = async function() {
             const user = auth.currentUser;
-            const cred = firebase.auth.EmailAuthProvider.credential(user.email, pass);
-            user.reauthenticateWithCredential(cred).then(() => {
-                const uid = user.uid;
-                db.ref(`users_registry/${uid}`).remove();
-                db.ref(`status/${uid}`).remove();
-                db.ref(`stats/${uid}`).remove();
-                db.ref(`leagues/${uid}`).remove();
-                user.delete().then(() => {
-                    showToast("Hesabınız kalıcı olarak silindi.");
-                    window.location.reload();
-                }).catch(err => showToast("Silme hatası: " + err.message, 'error'));
-            }).catch(() => showToast("Şifre hatalı! Hesap silinemedi.", 'error'));
+            if (!user) return showToast('Oturum bulunamadı.', 'error');
+            const btn = document.querySelector('#del-step-2 button[onclick="executeAccountDeletion()"]');
+            if (btn) { btn.disabled = true; btn.textContent = 'Hesap siliniyor...'; }
+            try {
+                await reauthenticateCurrentUserForDeletion(user);
+                const deleteAccount = firebase.app().functions('europe-west1').httpsCallable('deleteMyAccount');
+                await deleteAccount({});
+                closeModal('delete-account-modal');
+                await auth.signOut();
+                window.location.reload();
+            } catch (err) {
+                console.error('Account deletion failed:', err);
+                showToast(err?.message || 'Hesap silinemedi. Sunucu fonksiyonunu ve yetkileri kontrol edin.', 'error');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Hesabımı Sil'; }
+            }
+        };
+
+        window.adminDeleteUserAccount = async function(uid, encodedName) {
+            if (!isAuthorizedAdmin()) return showToast('Bu işlem için yetkin yok.', 'error');
+            if (!uid || uid === currentUser?.uid) return showToast('Kendi hesabını bu bölümden silemezsin.', 'error');
+            let displayName = 'Kullanıcı';
+            try { displayName = decodeURIComponent(encodedName || 'Kullanıcı'); } catch (_) {}
+            if (!confirm(`"${displayName}" hesabını kalıcı olarak silmek istiyor musun? Bu işlem geri alınamaz.`)) return;
+            if (prompt('Onaylamak için SİL yaz:') !== 'SİL') return showToast('Silme işlemi iptal edildi.', 'error');
+            try {
+                const deleteUser = firebase.app().functions('europe-west1').httpsCallable('adminDeleteUser');
+                await deleteUser({ targetUid: uid, reason: 'Yönetici panelinden hesap silme' });
+                adminLog('account_delete', uid, displayName, 'Yönetici tarafından hesap silindi');
+                showToast('Hesap silme isteği sunucuda tamamlandı.');
+                await loadAdminUsersList();
+            } catch (err) {
+                console.error('Admin account deletion failed:', err);
+                showToast(err?.message || 'Hesap silinemedi. Yönetici custom claim ve Cloud Function kurulumunu kontrol edin.', 'error');
+            }
         };
 
         function initBgEffect(type) {
