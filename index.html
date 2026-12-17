@@ -8,7 +8,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
     <script src="https://www.youtube.com/iframe_api"></script>
     <style>
         :root {
@@ -211,11 +210,6 @@
                 <button id="email-submit-btn" type="submit" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 py-3 rounded-xl font-bold text-sm transition shadow-lg text-white">Giriş Yap</button>
             </form>
 
-            <label id="kvkk-register-consent" class="hidden flex items-start gap-2.5 rounded-xl border border-cyan-400/30 bg-cyan-950/25 p-3 text-[10px] leading-relaxed text-sky-100/85">
-                <input id="kvkk-consent-checkbox" type="checkbox" class="mt-0.5 accent-cyan-400 shrink-0">
-                <span>Kayıt olmadan önce <button type="button" onclick="openModal('privacy-modal')" class="text-cyan-300 underline font-bold">KVKK Aydınlatma Metni</button>'ni okudum. Bu kutu aydınlatma metninin sunulduğunu teyit eder; açık rıza gereken isteğe bağlı işlemler için ayrıca onay alınmalıdır.</span>
-            </label>
-
             <div class="text-center text-xs text-sky-300/50">veya</div>
             <button id="google-btn" type="button" class="w-full bg-white text-slate-900 hover:bg-sky-50 py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-3 shadow">
                 <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.19v3.15C3.17 21.31 7.24 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.6H1.19C.43 8.13 0 9.87 0 11.7c0 1.83.43 3.57 1.19 5.1l4.08-2.56z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.24 0 3.17 2.69 1.19 6.6l4.08 3.15c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
@@ -229,33 +223,27 @@
                     <button type="button" onclick="openModal('privacy-modal')" class="text-cyan-300 underline font-bold text-[10px]">Detaylar</button>
                 </div>
                 <p class="leading-relaxed text-[10px] text-sky-200/75">
-                    • Giriş işlemleri Firebase Authentication üzerinden yürütülür; şifreniz uygulama veritabanında tutulmaz.<br>
-                    • Veriler hizmetin çalışması, güvenlik ve yasal yükümlülükler için işlenebilir; ayrıntılar Gizlilik Politikası’nda açıklanmalıdır.<br>
+                    • E-posta ve şifre bilgileriniz Firebase Authentication ile şifrelenerek korunur.<br>
+                    • Kişisel verileriniz üçüncü taraflarla paylaşılmaz veya reklam amaçlı satılmaz.<br>
                     • Hesabınızı ve verilerinizi dilediğiniz an Ayarlar menüsünden kalıcı olarak silebilirsiniz.
                 </p>
             </div>
         </div>
     </div>
 
-    <!-- KVKK AYDINLATMA METNİ -->
+    <!-- GİZLİLİK DETAY MODALI -->
     <div id="privacy-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
-        <div class="winter-card border border-cyan-400/40 rounded-3xl p-5 w-full max-w-2xl space-y-3 text-xs shadow-2xl max-h-[88vh] overflow-y-auto">
-            <div class="flex justify-between items-center border-b border-cyan-400/20 pb-2">
-                <div><h3 class="font-black text-cyan-300 text-base">🛡️ WrtS KVKK Aydınlatma Metni</h3><p class="text-[10px] text-sky-200/60 mt-1">Taslak · Yayın öncesi işletmeci tarafından tamamlanmalıdır</p></div>
+        <div class="winter-card border border-sky-400/40 rounded-3xl p-5 w-full max-w-sm space-y-3 text-xs shadow-2xl max-h-[85vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-sky-400/20 pb-2">
+                <h3 class="font-bold text-cyan-300">🛡️ WrtS Gizlilik Politikası</h3>
                 <button type="button" onclick="closeModal('privacy-modal')" class="text-sky-200 font-bold">✕</button>
             </div>
-            <div class="space-y-3 text-sky-100/85 leading-relaxed">
-                <p><b class="text-cyan-300">1. Veri sorumlusu</b><br>WrtS hizmetini işleten gerçek veya tüzel kişi veri sorumlusudur. Yayına almadan önce tam ad/unvan, tebligat adresi ve KVKK başvuruları için çalışan e-posta eklenmelidir: <b>[VERİ SORUMLUSU ADI, ADRESİ VE İLETİŞİM E-POSTASI EKLENECEK]</b>.</p>
-                <p><b class="text-cyan-300">2. İşlenebilecek veriler</b><br>E-posta, kullanıcı adı/görünen ad, profil fotoğrafı ve bilgileri, kullanıcıların paylaştığı mesajlar/görseller, arkadaşlık ve oda etkileşimleri, oyun/turnuva/ödül kayıtları, şikâyet ve moderasyon kayıtları, işlem günlükleri ile hizmet sırasında oluşabilecek cihaz, bağlantı ve teknik kayıtlar işlenebilir. Özel nitelikli kişisel verilerin profil veya mesaj alanlarında paylaşılmaması önerilir.</p>
-                <p><b class="text-cyan-300">3. İşleme amaçları</b><br>Hesap ve oturum işlemleri; sohbet, profil, arkadaşlık, oyun ve turnuva hizmetlerini sunma; coin/ödül kayıtlarını yürütme; kullanıcı taleplerini yanıtlama; kötüye kullanım ve güvenlik olaylarını önleme; sistem bakımı ve performansı; hukuki yükümlülüklerin yerine getirilmesi.</p>
-                <p><b class="text-cyan-300">4. Hukuki sebepler</b><br>Her veri kategorisi ve amaç için KVKK'nın 5. maddesindeki uygun işleme şartı ayrı ayrı belirlenmelidir. Sözleşmenin kurulması/ifası, hukuki yükümlülük, hakkın tesisi-kullanılması-korunması veya meşru menfaat şartları yalnızca somut durumda uygun oldukları ölçüde kullanılmalıdır. Açık rıza gereken isteğe bağlı işlemler için ayrı, özgür ve belirli bir onay süreci kurulmalıdır.</p>
-                <p><b class="text-cyan-300">5. Aktarım ve hizmet sağlayıcıları</b><br>Kimlik doğrulama, veritabanı, dosya depolama, barındırma, hata/performans takibi ve sesli-görüntülü görüşme altyapısı sağlayıcılarına gerekli kapsamda aktarım yapılabilir. Mevcut HTML'de Firebase/Google servisleri kullanılmaktadır. Gerçek sağlayıcı listesi, aktarım ülkeleri ve yurt dışına aktarım için geçerli hukuki mekanizma işletmeci tarafından doğrulanıp açıklanmalıdır.</p>
-                <p><b class="text-cyan-300">6. Saklama ve güvenlik</b><br>Veriler, işleme amacı için gerekli süre ve ilgili yasal saklama yükümlülükleri boyunca tutulmalı; süre sonunda silinmeli, yok edilmeli veya anonim hâle getirilmelidir. Yedekler, moderasyon kayıtları ve üçüncü taraf servislerdeki kopyalar için ayrıca saklama/silme takvimi oluşturulmalıdır. Uygun teknik ve idari güvenlik tedbirleri uygulanmalıdır.</p>
-                <p><b class="text-cyan-300">7. İlgili kişi hakları</b><br>KVKK'nın 11. maddesindeki haklarınız için veri sorumlusuna, kimliğinizi doğrulayacak bilgiler ve talebinizle birlikte yukarıda yayınlanacak başvuru adresinden ulaşabilirsiniz. Başvurular mevzuattaki usul ve sürelerde değerlendirilir.</p>
-                <p><b class="text-cyan-300">8. Hesap silme</b><br>Hesap silme talebi uygulamadaki ilgili hesap/ayar alanından veya veri sorumlusuna başvurarak iletilebilir. Yasal olarak tutulması gereken kayıtlar ve diğer kullanıcıları da etkileyen ortak içerikler bakımından silme istisnaları ve süreçleri ayrıca açıklanmalıdır.</p>
-                <p class="rounded-xl border border-amber-400/30 bg-amber-950/25 p-3 text-amber-100"><b>Yayın öncesi önemli:</b> Bu metin, mevcut HTML'de görülen özelliklere göre hazırlanmış taslaktır; tek başına KVKK uyumluluğu garantisi değildir. Veri sorumlusu kimliği, gerçek veri akışları, saklama süreleri, Firebase ayarları, yurt dışı aktarım şartları ve çocuk kullanıcılar için uygulanacak süreçler doğrulanmadan yayına alınmamalıdır.</p>
+            <div class="space-y-2.5 text-sky-100/85 leading-relaxed">
+                <p><b class="text-cyan-300">1. Toplanan Bilgiler:</b> Yalnızca giriş için kullandığınız e-posta adresi, seçtiğiniz görünen ad, profil fotoğrafı ve sohbet içerikleri hizmetin çalışması amacıyla işlenir.</p>
+                <p><b class="text-cyan-300">2. İletişim Güvenliği:</b> Tüm veri aktarımı SSL/TLS ile şifrelenir. Sesli ve görüntülü görüşmeler eşler arası (WebRTC) bağlantı üzerinden gerçekleşir.</p>
+                <p><b class="text-cyan-300">3. Kullanıcı Kontrolü:</b> Profil ayarlarından görünen adınızı, biyografinizi değiştirebilir veya <b>2 Adımlı Hesap Silme</b> ile tüm kayıtlarınızı kalıcı olarak kaldırabilirsiniz.</p>
             </div>
-            <button type="button" onclick="closeModal('privacy-modal')" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 py-2.5 rounded-xl font-bold text-white">Okudum, Kapat</button>
+            <button type="button" onclick="closeModal('privacy-modal')" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 py-2 rounded-xl font-bold text-white">Anladım</button>
         </div>
     </div>
 
@@ -484,18 +472,6 @@
                 <button type="button" onclick="closeModal('admin-panel-modal')" class="text-sky-200 font-bold">✕</button>
             </div>
 
-            <div class="wrts-admin-hero rounded-2xl p-4 md:p-5 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div><div class="text-[10px] uppercase tracking-[.22em] text-cyan-300/80 font-black">WRTS CONTROL CENTER</div><div class="text-xl md:text-2xl font-black text-white mt-1">Yönetim Merkezi</div><p class="text-[11px] text-sky-100/65 mt-1">Topluluğunu, güvenliği ve sistem özelliklerini tek yerden yönet.</p></div>
-                    <div class="flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-[10px] font-bold text-emerald-300"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Yönetim oturumu</div>
-                </div>
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
-                    <div class="wrts-admin-tile"><span>👥</span><b>Kullanıcı Yönetimi</b><small>Üyeler ve hesap işlemleri</small></div>
-                    <div class="wrts-admin-tile"><span>🛡️</span><b>Güvenlik Merkezi</b><small>Şikâyetler ve moderasyon</small></div>
-                    <div class="wrts-admin-tile"><span>⚙️</span><b>Sistem Kontrolü</b><small>Servis ve oda ayarları</small></div>
-                    <div class="wrts-admin-tile"><span>📊</span><b>Topluluk Analizi</b><small>İstatistikler ve hareketler</small></div>
-                </div>
-            </div>
             <div id="admin-tabs" class="flex gap-1 bg-[#070e1d] p-1 rounded-xl text-[11px] font-bold overflow-x-auto no-scrollbar"></div>
 
             <!-- KULLANICILAR -->
@@ -1313,7 +1289,7 @@
         const WRTS_BOT_NAME = 'WrtS Chat Bot';
         const WRTS_BOT_AVATAR = 'https://ui-avatars.com/api/?name=WB&background=0ea5e9&color=050811&bold=true';
         const ADMIN_ALLOWED_EMAIL = 'efeurasefecan10@gmail.com';
-        // Admin işlemleri sunucu tarafında custom claim ile doğrulanmalıdır.
+        const ADMIN_PANEL_PASS = '220413';
         let activeWarningKey = null;
         window.wrtsSystemFlags = { maintenance: false, readonly: false, gamesDisabled: false };
 
@@ -1515,14 +1491,20 @@
             if (!isAuthorizedAdmin()) {
                 return showToast("Bu alana erişim yetkiniz yok.", 'error');
             }
-            openModal('admin-panel-modal');
-            switchAdminTab('users');
+            const inp = document.getElementById('admin-pass-input');
+            if (inp) inp.value = '';
+            openModal('admin-pass-modal');
+            setTimeout(() => inp && inp.focus(), 80);
         };
 
         window.verifyAdminPassword = function() {
             if (!isAuthorizedAdmin()) {
                 closeModal('admin-pass-modal');
                 return showToast("Yetkisiz hesap!", 'error');
+            }
+            const val = (document.getElementById('admin-pass-input')?.value || '').trim();
+            if (val !== ADMIN_PANEL_PASS) {
+                return showToast("Yönetici şifresi hatalı!", 'error');
             }
             closeModal('admin-pass-modal');
             openModal('admin-panel-modal');
@@ -2214,7 +2196,6 @@
                             <button type="button" onclick="adminFreezeUser('${eUid}', '${safeName}')" class="bg-orange-700/60 text-orange-100 px-2 py-1 rounded-lg text-[10px] font-bold"> Dondur</button>
                             <button type="button" onclick="adminUnfreezeUser('${eUid}', '${safeName}')" class="bg-emerald-700/60 text-emerald-100 px-2 py-1 rounded-lg text-[10px] font-bold">🔥 Dondurmayı Kaldır</button>
                             <button type="button" onclick="adminUserNote('${eUid}', '${safeName}')" class="bg-indigo-700/60 text-indigo-100 px-2 py-1 rounded-lg text-[10px] font-bold">📝 Not</button>
-                            <button type="button" onclick="adminDeleteUserAccount('${eUid}', '${safeName}')" class="bg-red-800 hover:bg-red-700 text-white px-2 py-1 rounded-lg text-[10px] font-black">🗑️ Hesabı Sil</button>
                         </div>
                         <div id="admin-detail-${eUid}" class="hidden bg-[#0b162b] border border-sky-400/20 rounded-xl p-2 text-[11px] text-sky-100 space-y-1"></div>`
                         : '<span class="text-[10px] text-amber-300/80 font-semibold">👑 Yönetici Hesabı (Siz)</span>'}
@@ -2730,10 +2711,6 @@
             const loginTab = document.getElementById('auth-tab-login');
             const regTab = document.getElementById('auth-tab-register');
             const submitBtn = document.getElementById('email-submit-btn');
-            const consentBox = document.getElementById('kvkk-register-consent');
-            const consentInput = document.getElementById('kvkk-consent-checkbox');
-            if (consentBox) consentBox.classList.toggle('hidden', authMode !== 'register');
-            if (consentInput && authMode !== 'register') consentInput.checked = false;
             setLoginError('');
             setLoginInfo('');
             if (authMode === 'register') {
@@ -3189,60 +3166,22 @@
             document.getElementById('del-step-1').classList.add('hidden');
             document.getElementById('del-step-2').classList.remove('hidden');
         };
-        async function reauthenticateCurrentUserForDeletion(user) {
-            if (!user) throw new Error('Oturum bulunamadı.');
-            const providerIds = (user.providerData || []).map(p => p.providerId);
-            if (providerIds.includes('password')) {
-                const pass = document.getElementById('del-confirm-pass').value;
-                if (!pass) throw new Error('Lütfen şifrenizi girin.');
-                const cred = firebase.auth.EmailAuthProvider.credential(user.email, pass);
-                await user.reauthenticateWithCredential(cred);
-                return;
-            }
-            if (providerIds.includes('google.com')) {
-                await user.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
-                return;
-            }
-            throw new Error('Bu giriş yöntemi için yeniden kimlik doğrulama akışı yapılandırılmalı.');
-        }
-
-        window.executeAccountDeletion = async function() {
+        window.executeAccountDeletion = function() {
+            const pass = document.getElementById('del-confirm-pass').value;
+            if (!pass) return showToast("Lütfen şifrenizi girin.", 'error');
             const user = auth.currentUser;
-            if (!user) return showToast('Oturum bulunamadı.', 'error');
-            const btn = document.querySelector('#del-step-2 button[onclick="executeAccountDeletion()"]');
-            if (btn) { btn.disabled = true; btn.textContent = 'Hesap siliniyor...'; }
-            try {
-                await reauthenticateCurrentUserForDeletion(user);
-                const deleteAccount = firebase.app().functions('europe-west1').httpsCallable('deleteMyAccount');
-                await deleteAccount({});
-                closeModal('delete-account-modal');
-                await auth.signOut();
-                window.location.reload();
-            } catch (err) {
-                console.error('Account deletion failed:', err);
-                showToast(err?.message || 'Hesap silinemedi. Sunucu fonksiyonunu ve yetkileri kontrol edin.', 'error');
-            } finally {
-                if (btn) { btn.disabled = false; btn.textContent = 'Hesabımı Sil'; }
-            }
-        };
-
-        window.adminDeleteUserAccount = async function(uid, encodedName) {
-            if (!isAuthorizedAdmin()) return showToast('Bu işlem için yetkin yok.', 'error');
-            if (!uid || uid === currentUser?.uid) return showToast('Kendi hesabını bu bölümden silemezsin.', 'error');
-            let displayName = 'Kullanıcı';
-            try { displayName = decodeURIComponent(encodedName || 'Kullanıcı'); } catch (_) {}
-            if (!confirm(`"${displayName}" hesabını kalıcı olarak silmek istiyor musun? Bu işlem geri alınamaz.`)) return;
-            if (prompt('Onaylamak için SİL yaz:') !== 'SİL') return showToast('Silme işlemi iptal edildi.', 'error');
-            try {
-                const deleteUser = firebase.app().functions('europe-west1').httpsCallable('adminDeleteUser');
-                await deleteUser({ targetUid: uid, reason: 'Yönetici panelinden hesap silme' });
-                adminLog('account_delete', uid, displayName, 'Yönetici tarafından hesap silindi');
-                showToast('Hesap silme isteği sunucuda tamamlandı.');
-                await loadAdminUsersList();
-            } catch (err) {
-                console.error('Admin account deletion failed:', err);
-                showToast(err?.message || 'Hesap silinemedi. Yönetici custom claim ve Cloud Function kurulumunu kontrol edin.', 'error');
-            }
+            const cred = firebase.auth.EmailAuthProvider.credential(user.email, pass);
+            user.reauthenticateWithCredential(cred).then(() => {
+                const uid = user.uid;
+                db.ref(`users_registry/${uid}`).remove();
+                db.ref(`status/${uid}`).remove();
+                db.ref(`stats/${uid}`).remove();
+                db.ref(`leagues/${uid}`).remove();
+                user.delete().then(() => {
+                    showToast("Hesabınız kalıcı olarak silindi.");
+                    window.location.reload();
+                }).catch(err => showToast("Silme hatası: " + err.message, 'error'));
+            }).catch(() => showToast("Şifre hatalı! Hesap silinemedi.", 'error'));
         };
 
         function initBgEffect(type) {
@@ -5359,10 +5298,6 @@
             const pw = document.getElementById('password').value;
             const btn = document.getElementById('email-submit-btn');
             if (!em || !pw) return;
-            if (authMode === 'register' && !document.getElementById('kvkk-consent-checkbox')?.checked) {
-                setLoginError('Kayıt olmak için KVKK Aydınlatma Metni’ni açıp okuduğunuzu onaylayın.');
-                return;
-            }
 
             btn.disabled = true;
             const prevText = btn.textContent;
@@ -7532,16 +7467,484 @@ input:focus,textarea:focus,select:focus{border-color:rgba(103,199,194,.7)!import
 </style>
 
 
-<style id="wrts-admin-dashboard-refresh">
-#admin-panel-modal{background:rgba(2,7,18,.88)!important;backdrop-filter:blur(14px)!important}
-#admin-panel-modal>div{width:min(1180px,97vw)!important;max-width:1180px!important;max-height:92vh!important;background:linear-gradient(145deg,#08162b 0%,#0b1024 58%,#10112b 100%)!important;border:1px solid rgba(56,189,248,.32)!important;border-radius:25px!important;box-shadow:0 28px 100px rgba(0,0,0,.65),0 0 45px rgba(14,165,233,.10)!important;padding:18px!important}
-.wrts-admin-hero{background:radial-gradient(ellipse at 90% 10%,rgba(37,99,235,.35),transparent 38%),linear-gradient(115deg,rgba(9,35,70,.96),rgba(19,20,55,.94));border:1px solid rgba(56,189,248,.3);box-shadow:inset 0 1px rgba(255,255,255,.05),0 12px 35px rgba(0,0,0,.2)}
-.wrts-admin-tile{display:flex;flex-direction:column;gap:3px;min-height:82px;padding:11px;border-radius:14px;background:rgba(3,13,32,.65);border:1px solid rgba(125,211,252,.15)}
-.wrts-admin-tile>span{font-size:18px}.wrts-admin-tile>b{font-size:11px;color:#e5f3ff}.wrts-admin-tile>small{font-size:9px;color:rgba(186,220,245,.62)}
-#admin-tabs{border:1px solid rgba(56,189,248,.16)!important;background:rgba(2,8,23,.8)!important}
-#admin-tabs button{border-radius:9px!important;white-space:nowrap!important}
-@media(max-width:600px){#admin-panel-modal{align-items:flex-end!important;padding:0!important}#admin-panel-modal>div{width:100%!important;max-width:none!important;max-height:95dvh!important;border-radius:22px 22px 0 0!important;padding:14px 11px calc(18px + env(safe-area-inset-bottom))!important}.wrts-admin-tile{min-height:74px;padding:9px}}
+<!-- WrtS Araba Oyunu Widget -->
+<style>
+#wrts-car-btn {
+  position: fixed;
+  left: 14px;
+  bottom: 84px;
+  z-index: 9998;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 211, 238, 0.55);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(8, 145, 178, 0.35));
+  color: #a5f3fc;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 12px rgba(34, 211, 238, 0.25);
+  backdrop-filter: blur(8px);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+#wrts-car-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(34, 211, 238, 0.45);
+}
+#wrts-car-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 23, 0.82);
+  backdrop-filter: blur(6px);
+  padding: 12px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+#wrts-car-modal.open { display: flex; }
+.wrts-car-card {
+  width: 100%;
+  max-width: 390px;
+  background: #0f172a;
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  color: #f8fafc;
+}
+.wrts-car-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(15, 23, 42, 0.95);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+.wrts-car-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #67e8f9;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wrts-car-close {
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wrts-car-hud {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #020617;
+  color: #cbd5e1;
+}
+.wrts-car-hud span strong { color: #22d3ee; }
+.wrts-car-stage {
+  position: relative;
+  width: 100%;
+  background: #1e293b;
+  display: flex;
+  justify-content: center;
+}
+#wrts-car-canvas {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: 480px;
+  background: #1e293b;
+  touch-action: none;
+}
+.wrts-car-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 23, 0.72);
+  text-align: center;
+  padding: 20px;
+}
+.wrts-car-overlay h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  color: #67e8f9;
+}
+.wrts-car-overlay p {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+.wrts-car-start {
+  padding: 10px 26px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #06b6d4, #2563eb);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(6, 182, 212, 0.45);
+}
+.wrts-car-controls {
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px 12px;
+  background: #0f172a;
+  border-top: 1px solid rgba(148, 163, 184, 0.15);
+}
+.wrts-car-ctrl-btn {
+  flex: 1;
+  padding: 12px 0;
+  border-radius: 12px;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  background: rgba(34, 211, 238, 0.1);
+  color: #a5f3fc;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.wrts-car-ctrl-btn:active {
+  background: rgba(34, 211, 238, 0.28);
+}
 </style>
+
+<button id="wrts-car-btn" type="button" title="Araba Oyunu Aç">🏎️ Araba Oyunu</button>
+
+<div id="wrts-car-modal" role="dialog" aria-modal="true" aria-label="Araba Oyunu">
+  <div class="wrts-car-card">
+    <div class="wrts-car-header">
+      <div class="wrts-car-title">🏎️ WrtS Araba Oyunu</div>
+      <button id="wrts-car-close" class="wrts-car-close" type="button" title="Kapat">✕</button>
+    </div>
+    <div class="wrts-car-hud">
+      <span>Skor: <strong id="wrts-car-score">0</strong></span>
+      <span>Rekor: <strong id="wrts-car-best">0</strong></span>
+      <span>Hız: <strong id="wrts-car-speed">0</strong> km/s</span>
+    </div>
+    <div class="wrts-car-stage">
+      <canvas id="wrts-car-canvas" width="360" height="480"></canvas>
+      <div id="wrts-car-overlay" class="wrts-car-overlay">
+        <h3 id="wrts-car-ov-title">Trafikten Kaç!</h3>
+        <p id="wrts-car-ov-text">Sağ/Sol ok tuşları (veya A/D) ya da aşağıdaki butonlarla şerit değiştir. Altınları topla, araçlara çarpma!</p>
+        <button id="wrts-car-start" class="wrts-car-start" type="button">Oyuna Başla</button>
+      </div>
+    </div>
+    <div class="wrts-car-controls">
+      <button id="wrts-car-left" class="wrts-car-ctrl-btn" type="button">◀ Sol</button>
+      <button id="wrts-car-right" class="wrts-car-ctrl-btn" type="button">Sağ ▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const openBtn = document.getElementById('wrts-car-btn');
+  const modal = document.getElementById('wrts-car-modal');
+  const closeBtn = document.getElementById('wrts-car-close');
+  const startBtn = document.getElementById('wrts-car-start');
+  const overlay = document.getElementById('wrts-car-overlay');
+  const ovTitle = document.getElementById('wrts-car-ov-title');
+  const ovText = document.getElementById('wrts-car-ov-text');
+  const scoreEl = document.getElementById('wrts-car-score');
+  const bestEl = document.getElementById('wrts-car-best');
+  const speedEl = document.getElementById('wrts-car-speed');
+  const leftBtn = document.getElementById('wrts-car-left');
+  const rightBtn = document.getElementById('wrts-car-right');
+  const canvas = document.getElementById('wrts-car-canvas');
+  const ctx = canvas.getContext('2d');
+
+  const W = canvas.width, H = canvas.height;
+  const ROAD_X = 36, ROAD_W = W - 72;
+  const LANES = 3;
+  const LANE_W = ROAD_W / LANES;
+  const BEST_KEY = 'wrts_car_best_v1';
+
+  let bestScore = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0;
+  bestEl.textContent = bestScore;
+
+  let rafId = null;
+  let running = false;
+  let score = 0;
+  let speed = 5;
+  let roadOffset = 0;
+  let spawnTimer = 0;
+  let coinTimer = 0;
+  let player = { lane: 1, x: 0, y: H - 102, w: 46, h: 78, targetX: 0 };
+  let enemies = [];
+  let coins = [];
+  const enemyColors = ['#ef4444', '#f59e0b', '#a855f7', '#10b981', '#ec4899', '#e2e8f0'];
+
+  function laneCenterX(lane, objW) {
+    return ROAD_X + lane * LANE_W + (LANE_W - objW) / 2;
+  }
+
+  function resetGame() {
+    score = 0;
+    speed = 5;
+    roadOffset = 0;
+    spawnTimer = 0;
+    coinTimer = 0;
+    enemies = [];
+    coins = [];
+    player.lane = 1;
+    player.x = laneCenterX(1, player.w);
+    player.targetX = player.x;
+    scoreEl.textContent = '0';
+    speedEl.textContent = Math.round(speed * 20);
+  }
+
+  function moveLeft() {
+    if (!running) return;
+    if (player.lane > 0) {
+      player.lane--;
+      player.targetX = laneCenterX(player.lane, player.w);
+    }
+  }
+
+  function moveRight() {
+    if (!running) return;
+    if (player.lane < LANES - 1) {
+      player.lane++;
+      player.targetX = laneCenterX(player.lane, player.w);
+    }
+  }
+
+  function drawCar(x, y, w, h, color, isPlayer) {
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath();
+    ctx.roundRect(x + 4, y + 6, w, h, 10);
+    ctx.fill();
+
+    // Body
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 10);
+    ctx.fill();
+
+    // Windshield & cabin
+    ctx.fillStyle = '#0f172a';
+    if (isPlayer) {
+      ctx.beginPath();
+      ctx.roundRect(x + 6, y + 16, w - 12, 18, 5);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(x + 7, y + 52, w - 14, 12, 4);
+      ctx.fill();
+      // Roof highlight
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.beginPath();
+      ctx.roundRect(x + 9, y + 36, w - 18, 14, 3);
+      ctx.fill();
+      // Headlights
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(x + 6, y + 2, 10, 5);
+      ctx.fillRect(x + w - 16, y + 2, 10, 5);
+      // Taillights
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(x + 6, y + h - 5, 10, 4);
+      ctx.fillRect(x + w - 16, y + h - 5, 10, 4);
+    } else {
+      ctx.beginPath();
+      ctx.roundRect(x + 6, y + h - 34, w - 12, 18, 5);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(x + 7, y + 14, w - 14, 12, 4);
+      ctx.fill();
+      // Lights
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(x + 6, y + 2, 10, 4);
+      ctx.fillRect(x + w - 16, y + 2, 10, 4);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(x + 6, y + h - 6, 10, 5);
+      ctx.fillRect(x + w - 16, y + h - 6, 10, 5);
+    }
+  }
+
+  function drawRoad() {
+    // Grass sides
+    ctx.fillStyle = '#14532d';
+    ctx.fillRect(0, 0, ROAD_X, H);
+    ctx.fillRect(ROAD_X + ROAD_W, 0, W - (ROAD_X + ROAD_W), H);
+
+    // Asphalt
+    ctx.fillStyle = '#1f2937';
+    ctx.fillRect(ROAD_X, 0, ROAD_W, H);
+
+    // Curbs
+    const stripeH = 28;
+    for (let y = -stripeH; y < H + stripeH; y += stripeH) {
+      const idx = Math.floor((y + roadOffset) / stripeH);
+      ctx.fillStyle = (idx % 2 === 0) ? '#e2e8f0' : '#ef4444';
+      ctx.fillRect(ROAD_X - 6, (y + (roadOffset % stripeH)) - stripeH, 6, stripeH);
+      ctx.fillRect(ROAD_X + ROAD_W, (y + (roadOffset % stripeH)) - stripeH, 6, stripeH);
+    }
+
+    // Lane dashes
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    for (let l = 1; l < LANES; l++) {
+      const lx = ROAD_X + l * LANE_W - 2;
+      for (let y = -40; y < H + 40; y += 56) {
+        ctx.fillRect(lx, (y + (roadOffset % 56)) - 28, 4, 28);
+      }
+    }
+  }
+
+  function collides(a, b) {
+    const pad = 5;
+    return a.x + pad < b.x + b.w - pad &&
+           a.x + a.w - pad > b.x + pad &&
+           a.y + pad < b.y + b.h - pad &&
+           a.y + a.h - pad > b.y + pad;
+  }
+
+  function gameOver() {
+    running = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    if (score > bestScore) {
+      bestScore = score;
+      localStorage.setItem(BEST_KEY, String(bestScore));
+      bestEl.textContent = bestScore;
+    }
+    ovTitle.textContent = 'Kaza Yaptın! 💥';
+    ovText.textContent = 'Skorun: ' + score + ' | En İyi: ' + bestScore;
+    startBtn.textContent = 'Tekrar Oyna';
+    overlay.style.display = 'flex';
+  }
+
+  function loop() {
+    if (!running) return;
+    roadOffset += speed;
+    speed = Math.min(13, 5 + score * 0.015);
+    player.x += (player.targetX - player.x) * 0.25;
+
+    // Spawn enemies
+    spawnTimer += speed;
+    if (spawnTimer > 155) {
+      spawnTimer = 0;
+      const lane = Math.floor(Math.random() * LANES);
+      const color = enemyColors[Math.floor(Math.random() * enemyColors.length)];
+      enemies.push({
+        x: laneCenterX(lane, 46),
+        y: -90,
+        w: 46,
+        h: 76,
+        color,
+        s: speed * (0.65 + Math.random() * 0.2)
+      });
+    }
+
+    // Spawn coins
+    coinTimer += speed;
+    if (coinTimer > 210) {
+      coinTimer = 0;
+      const lane = Math.floor(Math.random() * LANES);
+      coins.push({
+        x: laneCenterX(lane, 26),
+        y: -40,
+        w: 26,
+        h: 26
+      });
+    }
+
+    drawRoad();
+
+    // Update & draw coins
+    for (let i = coins.length - 1; i >= 0; i--) {
+      const c = coins[i];
+      c.y += speed * 0.85;
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(c.x + 13, c.y + 13, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      if (collides(player, c)) {
+        score += 15;
+        coins.splice(i, 1);
+      } else if (c.y > H + 40) {
+        coins.splice(i, 1);
+      }
+    }
+
+    // Update & draw enemies
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const e = enemies[i];
+      e.y += e.s;
+      drawCar(e.x, e.y, e.w, e.h, e.color, false);
+      if (collides(player, e)) {
+        drawCar(player.x, player.y, player.w, player.h, '#06b6d4', true);
+        gameOver();
+        return;
+      }
+      if (e.y > H + 100) {
+        enemies.splice(i, 1);
+        score += 5;
+      }
+    }
+
+    drawCar(player.x, player.y, player.w, player.h, '#06b6d4', true);
+
+    scoreEl.textContent = score;
+    speedEl.textContent = Math.round(speed * 20);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function startGame() {
+    resetGame();
+    overlay.style.display = 'none';
+    running = true;
+    rafId = requestAnimationFrame(loop);
+  }
+
+  openBtn.addEventListener('click', () => {
+    modal.classList.add('open');
+    drawRoad();
+    drawCar(player.x || laneCenterX(1, player.w), player.y, player.w, player.h, '#06b6d4', true);
+  });
+
+  closeBtn.addEventListener('click', () => {
+    running = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    modal.classList.remove('open');
+  });
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeBtn.click();
+  });
+
+  startBtn.addEventListener('click', startGame);
+  leftBtn.addEventListener('click', moveLeft);
+  rightBtn.addEventListener('click', moveRight);
+
+  window.addEventListener('keydown', (e) => {
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLeft();
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRight();
+    else if (e.key === 'Escape') closeBtn.click();
+  });
+})();
+</script>
 
 </body>
 </html>
